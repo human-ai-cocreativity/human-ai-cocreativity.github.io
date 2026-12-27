@@ -4,7 +4,7 @@
 
 The analysis dated 27 December 2026 covers 105 papers, 489 direct effects and all 489 network comparisons. Three comparisons connect humans, AI and human–AI collaboration. Each network estimate uses the connected evidence. The counts alongside each contrast describe direct evidence.
 
-The research synthesis has not been peer reviewed. The analysis includes 25 planned moderators and one additional model-family classification. Availability varies by comparison and subset. The archive retains the earlier 105-paper v35 analysis and seven earlier published snapshots and their sensitivity analyses. The archive and the current analysis have separate data files.
+The research synthesis has not been peer reviewed. The 105-paper views display the 25 planned moderators. The supplementary model-family analysis remains in the data files. The evidence overview shows the AI tools used in each paper. Availability varies by comparison and subset. The archive retains the earlier 105-paper v35 analysis and seven earlier published snapshots and their sensitivity analyses. The archive and the current analysis have separate data files.
 
 ## Network analysis in v36
 

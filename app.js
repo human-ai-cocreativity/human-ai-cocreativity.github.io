@@ -25,7 +25,7 @@ const entry=r=>r.doi?doi(r.doi,r.citation):r.source_url?`<a href="${esc(r.source
 const empty=t=>`<p class="empty">${esc(t)}</p>`;
 const label=['Human–AI vs human','AI vs human','Human–AI vs AI'];
 const models={network:'Full network · CR2',three_level:'Multilevel · CR2',two_level:'Random effects · CR2',fixed:'Fixed effect · CR2',unweighted:'Unweighted mean · CR2'};
-const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creative task',mod_domain_breadth:'Domain breadth',mod_design:'Study design',mod_ai_model_family3:'AI model family',mod_collaboration_family4:'Collaboration type',mod_rater_type:'Rater type'};
+const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creative task',mod_domain_breadth:'Domain breadth',mod_design:'Study design',mod_collaboration_family4:'Collaboration type',mod_rater_type:'Rater type'};
 const ROOT=D0;
 const versionNames=Object.fromEntries(ROOT.history.map(h=>[h.id,h.id==='v36'?'Current · '+h.reports+' papers':h.snapshot]));
 let D,ref;
@@ -325,7 +325,7 @@ function citation(x){
 }
 function details(x){
  const r=ref.get(x.id);
- const fields=[['Paper ID',r.report_id],['Paper’s generators · selected comparison',paperFields(x.id,x.edge).generators],['Outcome',D.annotations[x.effect]?.outcome],['Location',D.annotations[x.effect]?.locator],['Indicator',x.mod_outcome_family||'Uncoded'],['Task',x.mod_task_family||'Uncoded'],['Design',x.mod_design||'Uncoded'],['Rater',x.mod_rater_type||'Uncoded'],['Domain',x.mod_domain_breadth||'Uncoded'],['Model family · moderator',(x.mod_ai_model_family3||'').replace('Sparse non-LLM/multiple-model category','Non-LLM or multiple models')],['Collaboration',x.mod_collaboration_family4||(x.edge==='AI-only vs Human'?'Not applicable':'Unspecified')],['Comparison',x.edge],['Generating units',D.annotations[x.effect]?.units],['Effect source',D.annotations[x.effect]?.basis],['Set',x.key],['Effect ID',x.effect],
+ const fields=[['Paper ID',r.report_id],['Paper’s generators · selected comparison',paperFields(x.id,x.edge).generators],['Outcome',D.annotations[x.effect]?.outcome],['Location',D.annotations[x.effect]?.locator],['Indicator',x.mod_outcome_family||'Uncoded'],['Task',x.mod_task_family||'Uncoded'],['Design',x.mod_design||'Uncoded'],['Rater',x.mod_rater_type||'Uncoded'],['Domain',x.mod_domain_breadth||'Uncoded'],['Collaboration',x.mod_collaboration_family4||(x.edge==='AI-only vs Human'?'Not applicable':'Unspecified')],['Comparison',x.edge],['Generating units',D.annotations[x.effect]?.units],['Effect source',D.annotations[x.effect]?.basis],['Set',x.key],['Effect ID',x.effect],
  ['Direct g',`${fmt(x.g)} · sampling variance ${fmt(x.v,7)}`],
  ['Network g',`${fmt(x.net_g)} · sampling variance ${fmt(x.net_v,7)}`],
  ['Three-arm scale',x.common_sd==null?'':`Pooled SD ${fmt(x.common_sd,5)} · Hedges correction ${fmt(x.common_J,6)}`],
@@ -415,11 +415,12 @@ function moderators(){
   return;
  }
  const lookup=s+(dm==='three_level'?'':'_'+dm);
- const tests=D.moderation[lookup],supported=tests.filter(x=>x.p!=null);
+ const tests=D.moderation[lookup].filter(x=>x.id!=='cat_ai_model_family');
+ const supported=tests.filter(x=>x.p!=null);
  const first=supported[0];
  if(choice.dataset.mode!==lookup){
   const before=choice.value;
-  choice.innerHTML=[['Categorical',tests.filter(x=>x.type==='categorical'&&x.id!=='cat_ai_model_family')],['Continuous',tests.filter(x=>x.type==='continuous')],['Supplement',tests.filter(x=>x.id==='cat_ai_model_family')]].map(([title,x])=>`<optgroup label="${title}">${x.map(a=>`<option value="${esc(a.id)}">${esc(a.title)}${a.p===null?' · unavailable':''}</option>`).join('')}</optgroup>`).join('');
+  choice.innerHTML=[['Categorical',tests.filter(x=>x.type==='categorical')],['Continuous',tests.filter(x=>x.type==='continuous')]].map(([title,x])=>`<optgroup label="${title}">${x.map(a=>`<option value="${esc(a.id)}">${esc(a.title)}${a.p===null?' · unavailable':''}</option>`).join('')}</optgroup>`).join('');
   choice.value=tests.some(t=>t.id===before&&t.p!=null)?before:first.id;
   choice.dataset.mode=lookup;
  }
@@ -434,7 +435,7 @@ function moderators(){
  const tab=r.groups.length?table([r.type==='continuous'?'Coefficient':'Level',r.type==='continuous'?'Estimate [95% CI]':'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>','<i>p</i>','Papers / effects'],r.groups.map(g=>[esc(g.label),gcell(g.g,g.lo,g.hi),pv(g.p),g.articles+' / '+g.k])):'';
  const delta=(r.type==='categorical'&&r.contrast!=null)?`<p class="note">First minus second · Δg ${gcell(r.contrast,r.lo,r.hi)}</p>`:'';
  out('mods',test+`<p class="caption">${esc(r.note)}</p>`+tab+delta);
- out('mod-summary','<details id="all-tests"><summary>All moderator tests · '+supported.length+' of '+tests.length+' estimable</summary>'+
+ out('mod-summary','<details id="all-tests"><summary>Planned moderators · '+supported.length+' of '+tests.length+' estimable</summary>'+
  table(['Moderator','Papers','Effects','<i>p</i>'],tests.map(x=>[`<button class="link" data-pick="${x.id}">${esc(x.title)}</button>`,x.articles??'—',x.k??'—',pv(x.p)]),tests.indexOf(r))+'</details>');
  $('all-tests').querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{choice.value=el.dataset.pick;moderators();$('moderator').scrollIntoView({block:'start'});choice.focus({preventScroll:true})});
 }

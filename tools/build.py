@@ -8,17 +8,17 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "2b2739bf201739e637aef82df61a1cd33326b35f86a66e07b56e30d8e6aa772c",
+    "index.html": "7267a8fc74444299c2a82cece06a908a91527b5644546106719020ee3d43fa06",
     "styles.css": "e8612260cd19613374a0423a791f99b277a713d819223b8d555a64ffa294c4e4",
-    "app.js": "4226e7d452da8f9974909170f9d95b1f7a54265df62523eda87c329fd96a8a1c",
+    "app.js": "dd09c49745f998c92a84d7665ebb874424efc6529df7ccbe4a0b05aa2307311a",
     "data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/styles.css": "a5ba3b3996104a163ea226c2e69fe89e0a09cfebc48e243440fc27ff9ce7e5c9",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
     "archive/data.json": "43dd9511540289440b1b8a51be112875aa79358c6da51f5d26aeec96a2f50dd7",
-    "previous/index.html": "c8c84978806c70cff89efa5a8df3fbf85bb06c4152a5abca4c8d727122d0ec2a",
+    "previous/index.html": "483d7d12b78494d896f7774c22e3b9a725e6a6b97914a5720120edf28c0c9260",
     "previous/styles.css": "6670bbe9b485acdc8703848031ba80c1082dd02a25084a6d593b1bb323d3686b",
-    "previous/app.js": "f6018f714953f0f85a2ed75522b6b5e46c5c64ce9959027bde78c541298452c3",
+    "previous/app.js": "6009aebce637dd1e9af8ba85005ceda98a32997864b9900dec6f526f15d10da8",
     "previous/data.json": "933ea9b06f6e2c82fe7d3eb76a8c0325957d9740b415dc351080fde37d090dd3"
 }
 INVENTORY = set(ASSETS) | {
