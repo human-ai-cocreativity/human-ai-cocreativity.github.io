@@ -9,8 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "index.html": "7267a8fc74444299c2a82cece06a908a91527b5644546106719020ee3d43fa06",
-    "styles.css": "e8612260cd19613374a0423a791f99b277a713d819223b8d555a64ffa294c4e4",
-    "app.js": "dd09c49745f998c92a84d7665ebb874424efc6529df7ccbe4a0b05aa2307311a",
+    "styles.css": "1ea54171a2ecc25b5278c34233ea99e2c97bcf7c0f7910dd1549a0db528c031f",
+    "app.js": "8efb00df10fa796abe2a4a9a9bff00c1c842d4bed2effba15d5ef578b9d24af4",
     "data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/styles.css": "a5ba3b3996104a163ea226c2e69fe89e0a09cfebc48e243440fc27ff9ce7e5c9",

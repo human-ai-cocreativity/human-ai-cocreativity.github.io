@@ -77,9 +77,9 @@ td small{display:block;font-size:12px}
 #estimate strong{margin:0;font-size:23px}
 #estimate small{display:block}
 #rows{max-height:515px;overflow-y:auto;overscroll-behavior:contain}
-.frow{width:100%;border:0;border-radius:0;display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(120px,2.9fr) minmax(153px,1fr);gap:6px;align-items:center;padding:0 8px;color:var(--ink);font-size:12px;font-weight:400;min-height:26px;line-height:1.25;text-align:left}
+.frow{width:100%;border:0;border-radius:0;display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(120px,2.9fr) minmax(176px,1fr);gap:6px;align-items:center;padding:0 8px;color:var(--ink);font-size:12px;font-weight:400;min-height:26px;line-height:1.25;text-align:left}
 .frow span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.frow span:last-child{text-align:right}
+.frow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #rows .frow:nth-child(even){background:#edf3f9}
 #rows .frow:hover{background:#d7e9f8}
 .frow svg{width:100%;height:26px;display:block}
@@ -139,7 +139,7 @@ dialog p{margin:14px auto}
  th,td{padding:8px 4px}th:first-child,td:first-child{padding-left:6px}
  td small{font-size:10.5px}
  .gridbox td .bound{display:block}
- .frow{grid-template-columns:25% minmax(0,1fr) 31%;padding:1px 3px;gap:3px;font-size:10.5px;min-height:34px}
+ .frow{grid-template-columns:25% minmax(0,1fr) max(33%,92px);padding:1px 3px;gap:3px;font-size:10.5px;min-height:34px}
  .frow span:first-child{white-space:normal;overflow-wrap:anywhere;max-height:40px}
  .frow span:last-child b{display:block;font-weight:600}
  .frow svg{height:34px}

@@ -344,16 +344,16 @@ function forest(){
  const min=Math.floor(Math.min(lo,a.lower??lo)),max=Math.ceil(Math.max(hi,a.upper??hi));
  const X=g=>12+476*(g-min)/(max-min);
  const line=`<path d="M${X(0)} 0V26" stroke="#91a4b6" stroke-width="1.1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
- const graph=t=>`<svg viewBox="0 0 500 26" preserveAspectRatio="none" aria-hidden="true">${line}${t}</svg>`;
+ const graph=(t,axis)=>`<svg viewBox="0 0 500 26" preserveAspectRatio="none" aria-hidden="true">${axis?'':line}${t}</svg>`;
  const plotWidth=Math.max(75,$('forest-frame').clientWidth*(innerWidth<630?.40:.55)),scale=500/plotWidth;
- const row=(tag,attr,left,inner,right)=>`<${tag} class="frow" ${attr}><span>${left}</span>${graph(inner)}<span>${right}</span></${tag}>`;
+ const row=(tag,attr,left,inner,right,axis=false)=>`<${tag} class="frow" ${attr}><span>${left}</span>${graph(inner,axis)}<span>${right}</span></${tag}>`;
  const ticks=[min,0,max].filter((a,j,r)=>r.indexOf(a)===j).map(g=>`<text x="0" y="17" transform="translate(${X(g)} 0) scale(${scale} 1)" text-anchor="${g===min?'start':g===max?'end':'middle'}" font-size="10" fill="#325575">${g}</text>`).join('');
- out('axis',row('div','','Paper',ticks,'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>'));
+ out('axis',row('div','','Paper',ticks,'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>',true));
  out('rows',individual.map((r,j)=>{
   const gap=1.96*Math.sqrt(r.v),size=3+8*Math.pow(least/r.v,.25);
   return row('button',`data-detail="${j}" title="${esc(citation(r))}"`,esc(ref.get(r.id).label),
   `<path d="M${X(r.g-gap)} 13H${X(r.g+gap)}" stroke="#506475" stroke-width="1.15"/><rect fill="#185b91" x="${X(r.g)-size*scale/2}" y="${13-size/2}" width="${size*scale}" height="${size}"/>`,
-  `<b>${fmt(r.g,2)}</b> [${fmt(r.g-gap,2)}, ${fmt(r.g+gap,2)}]`);
+  `<b>${fmt(r.g)}</b> [${fmt(r.g-gap)}, ${fmt(r.g+gap)}]`);
  }).join(''));
  $('rows').scrollTop=0;
  $('forest-frame').style.setProperty('--gutter',($('rows').offsetWidth-$('rows').clientWidth)+'px');
