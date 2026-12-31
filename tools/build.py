@@ -8,9 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "01dcc42db41f323f784e1e8e0c577e390700b25a04ea25b4f58cf23aaacf7050",
-    "app.js": "91244fa3bd1bc5197cc0afc332b9a31ec17ea87d2365950b60263d0d1b1be3c2",
-    "styles.css": "cc4b059cdf29a1f216c26dc930b057fed1bdf072ec6c633484a4bf61294f4d9e",
+    "index.html": "5402403210dc53656c0e464fcd6241cb2f35c116693b87087e7697b05d58bc53",
+    "app.js": "daa8469e87d6a753a9b9457f872cb6edbb6c2e1d43f2acaed1738f10129eb186",
+    "styles.css": "c9d1d83662bbedae5eaa6163736e2d801368bdc42d219dcd46250ed1941e45bc",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
@@ -279,7 +279,18 @@ def supplement_page(main):
 <p class="intro"><a href="./">Main analysis</a> · <a href="./data.json" download>Download full data</a> · <a href="./task_context.json" download>Task context data</a></p>
 '''
     page = page[:start]+intro+page[end:]
-    page = page.replace('<label>Model<select id="model"></select></label>', '<label>Model<select id="model"></select></label><label>Comparison<select id="edge"></select></label>')
+    controls = """<div id="filters">
+<div class="compact"><span id="context"></span><button id="edit" aria-expanded="false" aria-controls="selectors">Filters</button></div>
+<div id="selectors">
+<label>Snapshot<select id="version" aria-label="Snapshot"></select></label>
+<label>Model<select id="model"></select></label>
+<label>Comparison<select id="edge"></select></label>
+</div>
+</div>
+"""
+    page = page.replace('<main hidden>\n', '<main hidden>\n'+controls)
+    page = page.replace('<div id="pooled-table"></div>', '<div class="actions"><button id="reset">Reset filters</button></div>')
+    page = page.replace('id="estimate-heading">Pooled results', 'id="estimate-heading">Network estimates')
     creator_details = """<details hidden id="creator-count">
 <summary><strong id="creator-value"></strong> human creators<span class="separator">, </span><span class="reference-qualifier">including reference samples and work-based estimates</span></summary>
 <div id="creator-method"></div>
@@ -327,7 +338,10 @@ def main():
     validate_release(snapshot)
     require(ASSETS['styles.css'][:14].encode() in contents['index.html']
             and b'id="creator-count"' not in contents['index.html']
-            and b'id="edge"' not in contents['index.html']
+            and all(('id="'+item+'"').encode() not in contents['index.html']
+                    for item in ('edge','filters','selectors','model','version','reset'))
+            and b'id="pooled-table"' in contents['index.html']
+            and b'id="league"' in contents['index.html']
             and b'class="model-table"' in contents['app.js']
             and b'Default comparison' not in contents['index.html']
             and b'id="creator-link"' not in contents['app.js']
@@ -341,9 +355,12 @@ def main():
     contents['supplement.html']=supplement_page(contents['index.html'])
     require(b'id="creator-count"' in contents['supplement.html']
             and b'id="creator-method"' in contents['supplement.html']
+            and all(('id="'+item+'"').encode() in contents['supplement.html']
+                    for item in ('filters','selectors','model','version','reset'))
+            and b'id="pooled-table"' not in contents['supplement.html']
             and b'Comparison<select id="edge">' in contents['supplement.html']
             and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='dbbeb79b7da4eedb544c2181797a5fb044bee88660444ee5b440414ca1a2bb4f', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='26db6121f80efb777c93d7ddea6e9a657faffae9d8f982dffa8820f6af19bcc3', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

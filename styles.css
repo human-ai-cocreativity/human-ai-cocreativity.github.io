@@ -1315,13 +1315,13 @@ main>#pooled{margin-top:var(--gap)}
 #ranks .bar{width:clamp(40px,4.3vw,68px);background:#e6edf3;flex:none}
 #ranks .bar i{background:#447da8}
 #ranks td,#ranks th{padding-block:11px}
-#network #league .gridbox{margin:0}
-#network #league thead th{padding-block:5px}
-#network #league th[colspan]{text-align:center;border-bottom:1px solid #d2dfeb}
-#network #league thead tr:nth-child(2) th{padding-inline:5px;text-align:center}
-#network #league tbody td{padding-block:11px}
-#network #league td:first-child button{text-align:left}
-#network #league .bound{display:inline-block}
+body[data-view="supplement"] #network #league .gridbox{margin:0}
+body[data-view="supplement"] #network #league thead th{padding-block:5px}
+body[data-view="supplement"] #network #league th[colspan]{text-align:center;border-bottom:1px solid #d2dfeb}
+body[data-view="supplement"] #network #league thead tr:nth-child(2) th{padding-inline:5px;text-align:center}
+body[data-view="supplement"] #network #league tbody td{padding-block:11px}
+body[data-view="supplement"] #network #league td:first-child button{text-align:left}
+body[data-view="supplement"] #network #league .bound{display:inline-block}
 #forest #estimate{padding:9px 5px;background:#f2f6fa}
 #forest #estimate strong{font-size:21px}
 #axis .frow>span:last-child,.es-unit,.es-confidence{white-space:nowrap}
@@ -1331,7 +1331,7 @@ main>#pooled{margin-top:var(--gap)}
  #ranks .bar{width:36px}
  #ranks th,#ranks td{padding-inline:5px;font-size:12px}
  #ranks .rank-name,#ranks .score-value{gap:5px}
- #network #league td .bound{display:block}
+ body[data-view="supplement"] #network #league td .bound{display:block}
 }
 @media(max-width:720px){
  #network .twocol{display:block;margin:18px auto 14px}
@@ -1340,27 +1340,27 @@ main>#pooled{margin-top:var(--gap)}
  #ranks .gridbox{margin-top:0}
  #network #ranks th,#network #ranks td{padding-block:8px}
  #ranks .bar{width:46px}
- #network #league tbody td{padding-block:8px}
- #network #league thead th{padding-inline:4px}
- #network #league thead th:first-child{padding-left:6px}
- #network #league .bound{white-space:nowrap}
- #network #league tbody td:first-child{max-width:25vw}
- #network #league td:first-child button{min-height:35px}
+ body[data-view="supplement"] #network #league tbody td{padding-block:8px}
+ body[data-view="supplement"] #network #league thead th{padding-inline:4px}
+ body[data-view="supplement"] #network #league thead th:first-child{padding-left:6px}
+ body[data-view="supplement"] #network #league .bound{white-space:nowrap}
+ body[data-view="supplement"] #network #league tbody td:first-child{max-width:25vw}
+ body[data-view="supplement"] #network #league td:first-child button{min-height:35px}
  #forest #estimate strong{font-size:18px}
  #axis .frow>span:last-child{line-height:1.22}
 }
 @media(max-width:480px){
- #network #league th:nth-child(2)[rowspan]{width:15%}
- #network #league tbody td{padding-inline:2px}
- #network #league tbody td:first-child{padding-left:5px}
+ body[data-view="supplement"] #network #league th:nth-child(2)[rowspan]{width:15%}
+ body[data-view="supplement"] #network #league tbody td{padding-inline:2px}
+ body[data-view="supplement"] #network #league tbody td:first-child{padding-left:5px}
  #mods .es-confidence{display:block}
 }
 @media(max-width:365px){
  #network #ranks th,#network #ranks td{font-size:11.2px;padding-inline:3px}
  #ranks .bar{width:32px}
- #network #league .bound{font-size:9.8px}
- #network #league th{font-size:10px}
- #network #league tbody td:first-child{max-width:21vw}
+ body[data-view="supplement"] #network #league .bound{font-size:9.8px}
+ body[data-view="supplement"] #network #league th{font-size:10px}
+ body[data-view="supplement"] #network #league tbody td:first-child{max-width:21vw}
 }
 
 
@@ -1463,19 +1463,33 @@ main>#pooled{margin-top:var(--gap)}
  body:not([data-view]) #home #totals{align-items:stretch}
 }
 
-@media(min-width:826px){
- body:not([data-view]) #filters #selectors{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Shared column widths for the pooled and network estimates. */
+#diagram h3{margin:0 0 14px;font-size:16px;text-align:center}
+#pooled-table .gridbox{margin-top:18px}
+:is(#pooled-table,#league) table.model-table{table-layout:fixed;font-variant-numeric:tabular-nums}
+:is(#pooled-table,#league) table.model-table :is(th,td){padding:9px 5px}
+:is(#pooled-table,#league) table.model-table :first-child:is(th,td){width:34%;max-width:none;text-align:left;padding-left:14px}
+:is(#pooled-table,#league) table.model-table :last-child:is(th,td){width:40%;text-align:right;padding-right:14px}
+.model-table .link{text-align:left;line-height:1.4}
+@media(min-width:561px){
+ :is(#pooled-table,#league) table.model-table td .bound{display:inline-block}
 }
-#network #league .model-table th:last-child,#network #league .model-table td:last-child{text-align:right;padding-right:16px}
-#network #league .model-table th:first-child,#network #league .model-table td:first-child{max-width:none;text-align:left}
+.model-table .bound{white-space:nowrap}
+#network-scope{text-align:center;text-wrap:balance}
 @media(max-width:720px){
- #network #league .model-table th:last-child,#network #league .model-table td:last-child{padding-right:6px}
- #network #league .model-table th:first-child{width:37%}
- #network #league .model-table th{line-height:1.35}
+ #diagram h3{margin-bottom:8px;font-size:15px}
+ :is(#pooled-table,#league) table.model-table :is(th,td){font-size:12px;line-height:1.4;padding:6px 2px}
+ :is(#pooled-table,#league) table.model-table :first-child:is(th,td){width:32%;padding-left:6px}
+ :is(#pooled-table,#league) table.model-table :last-child:is(th,td){width:38%;padding-right:6px}
+ .model-table .link{min-height:36px}
 }
-@media(max-width:670px){
- #results.network-estimates .result{grid-template-areas:"pair score" "tag ci";align-items:center}
- #results.network-estimates .result b{justify-self:start}
+@media(max-width:560px){
+ :is(#pooled-table,#league) table.model-table .bound,.model-table .es-confidence{display:block}
+}
+@media(max-width:380px){
+ :is(#pooled-table,#league) table.model-table :is(th,td){font-size:11px}
+ :is(#pooled-table,#league) table.model-table :first-child:is(th,td){width:31%}
+ :is(#pooled-table,#league) table.model-table :last-child:is(th,td){width:39%}
 }
 
 /* Fit all five network columns within the panel, including at tablet widths. */
