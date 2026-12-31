@@ -306,7 +306,7 @@ function overview(){
   $('context').textContent=`${m==='network'?'Network':models[m].split(' ·')[0]} · ${label[i]}`;
   $('estimate-heading').textContent=m==='network'?'Network estimates':'Pooled results';
  }else{
-  comparisonTable('pooled-table','Pooled',pooled);
+  pooledTable(pooled);
  }
  out('results',pooled.map((a,j)=>{
   const {n,k}=direct(v,s,j,m);
@@ -326,18 +326,15 @@ function rankColor(score){
  const j=Math.floor(t),f=t-j;
  return 'rgb('+blues[j].map((v,k)=>Math.round(v+(blues[j+1][k]-v)*f)).join(',')+')';
 }
-function comparisonTable(id,view,estimates){
+function pooledTable(estimates){
  const {i}=state;
- const pooled=view==='Pooled';
  const body=estimates.map((estimate,j)=>{
-  const counts=pooled?`<td>${estimate.k}</td><td>${estimate.n}</td>`:'';
   return `<tr class="${j===i?'selected':''}">
    <td><button class="link" data-edge="${j}" aria-pressed="${j===i}">${label[j]}</button></td>
-   ${counts}<td>${show(estimate)}</td></tr>`;
+   <td>${estimate.k}</td><td>${estimate.n}</td><td>${show(estimate)}</td></tr>`;
  }).join('');
- const headers=pooled?'<th scope="col">Papers</th><th scope="col">Effects</th>':'';
- out(id,`<div class="gridbox"><table class="model-table" aria-label="${view} estimates">
-  <thead><tr><th scope="col">Comparison</th>${headers}
+ out('pooled-table',`<div class="gridbox"><table class="model-table" aria-label="Pooled estimates">
+  <thead><tr><th scope="col">Comparison</th><th scope="col">Papers</th><th scope="col">Effects</th>
   <th scope="col"><span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span></th></tr></thead>
   <tbody>${body}</tbody></table></div>`);
 }
@@ -378,14 +375,28 @@ function network(){
   <desc>Circle area shows the number of papers. Line weight and numbers show direct comparison sets. Select a line to change the comparison.</desc>
   ${links.map(x=>x.svg).join('')}${dots}
  </svg>`);
- out('ranks','<h3>Network ranking</h3>'+table(['Condition','Papers','Effects','Rank','P-score'],nodes.map(r=>[
+ const headers=['Condition','Papers','Effects','Rank','P-score'];
+ if(!supplement)headers.push('<span class="metric"><span class="metric-name">Hedges’ </span><i>g</i> vs human</span> <span class="interval">[95% CI]</span>');
+ function networkButton(comparison,standalone=false){
+  const j=D.edges.indexOf(comparison);
+  const a=summary(v,s,j,'network');
+  const text=standalone?`<span>${label[j]} · Network <i>g</i></span> `:'';
+  return `<button type="button" class="link network-estimate${standalone?' additional':''}" data-edge="${j}" aria-pressed="${j===i}"
+   aria-label="Select ${label[j]}, network Hedges’ g ${signed(a.estimate)}, 95% CI ${ci(a)}" aria-controls="forest bias">
+   ${text}<span>${show(a)}</span></button>`;
+ }
+ const ranking=nodes.map(r=>{
+  const cells=[
    `<span class="rank-name"><i aria-hidden="true" style="background:${r.color};border-color:${r.outline}"></i>${r.name}</span>`,
    r.k_articles,r.k_effects,r.rank,`<span class="score-value">${fmt(r.rank_score)}<span class="bar" aria-hidden="true"><i style="width:${r.rank_score*100}%"></i></span></span>`
- ]))+(supplement?'<p class="note">Each observed effect counts once for each of the two conditions it compares. Papers can also contribute to multiple conditions.</p>':''));
- if(!supplement){
-  comparisonTable('league','Network',D.edges.map((_,j)=>summary(v,s,j,'network')));
-  return;
- }
+  ];
+  if(!supplement)cells.push(r.node==='Human'?'<span class="reference">Reference</span>':networkButton(r.node+' vs Human'));
+  return cells;
+ });
+ const after=supplement?'<p class="note">Each observed effect counts once for each of the two conditions it compares. Papers can also contribute to multiple conditions.</p>'
+  :networkButton('Human-AI vs AI-only',true);
+ out('ranks','<h3>Network ranking</h3>'+table(headers,ranking)+after);
+ if(!supplement)return;
  const rows=links.map(({j,n})=>`<tr class="${j===i?'selected':''}">
   <td><button class="link" data-edge="${j}" aria-pressed="${j===i}">${label[j]}</button></td>
   <td>${n}</td><td>${show(direct(v,s,j,m))}</td><td>${show(summary(v,s,j,'network'))}</td></tr>`).join('');
@@ -626,7 +637,7 @@ document.addEventListener('click',event=>{
  if(!el)return;
  const a=el.dataset;
  if('primary' in a){selectEdge(0);$('moderator').scrollIntoView({block:'start'})}
- if('edge' in a){const keep=el.closest('#results,#pooled-table,#diagram,#league');selectEdge(a.edge);if(keep)keep.querySelector('[data-edge="'+a.edge+'"]').focus({preventScroll:true})}
+ if('edge' in a){const keep=el.closest('#results,#pooled-table,#diagram,#ranks,#league');selectEdge(a.edge);if(keep)keep.querySelector('[data-edge="'+a.edge+'"]').focus({preventScroll:true})}
  if('count' in a&&['studies','forest'].includes(a.count)){
   evidenceScope='all';$('query').value='';evidenceOverview();references();
  }

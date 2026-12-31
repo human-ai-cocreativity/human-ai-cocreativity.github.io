@@ -1505,3 +1505,40 @@ body[data-view="supplement"] #network #league .bound{display:inline-block}
  #network #ranks th,#network #ranks td{padding-inline:2px;font-size:11px}
  #ranks .rank-name i{width:7px;height:7px}
 }
+
+/* Human-only is the reference for the final column on the main page. */
+body:not([data-view]) #network .twocol{margin-bottom:0}
+body:not([data-view]) #network #ranks :is(td,th){padding:8px 5px;font-size:13px}
+body:not([data-view]) #network #ranks td:last-child{padding:2px 3px}
+body:not([data-view]) #ranks .rank-name,body:not([data-view]) #ranks .score-value{gap:4px}
+body:not([data-view]) #ranks .bar{width:32px}
+#ranks .interval,#ranks .network-estimate:not(.additional) .bound{display:block;white-space:nowrap}
+#ranks .network-estimate{border-radius:6px;min-height:44px;width:100%;font:inherit;color:var(--ink);text-align:center;line-height:1.4}
+#ranks .network-estimate[aria-pressed="true"]{background:#e6f2fc}
+#ranks .network-estimate:is(:hover,:focus-visible){background:#e3f0fa;outline-offset:-2px}
+#ranks .reference{color:var(--muted)}
+#ranks .additional{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;min-height:38px;row-gap:0}
+#ranks .additional>span{white-space:nowrap}
+#ranks .additional>span:first-child{font-weight:600;color:var(--link)}
+@container (max-width:480px){
+ body:not([data-view]) #ranks .bar{width:24px}
+ body:not([data-view]) #network #ranks :is(td,th){padding-inline:3px;font-size:12px}
+}
+@container (max-width:412px){
+ body:not([data-view]) #ranks .bar,#ranks .metric-name{display:none}
+ #ranks .additional{font-size:12px}
+}
+@container (max-width:359px){
+ body:not([data-view]) #network #ranks :is(td,th){padding-inline:2px;font-size:11.5px}
+ body:not([data-view]) #ranks .rank-name i{width:7px;height:7px}
+ #ranks .additional{font-size:11.5px;column-gap:5px}
+}
+@container (max-width:336px){
+ body:not([data-view]) #ranks .gridbox{margin-inline:-5px}
+}
+@container (max-width:322px){
+ body:not([data-view]) #network #ranks :is(td,th){padding-inline:1px;font-size:11px}
+ body:not([data-view]) #ranks .gridbox{margin-inline:-7px}
+ body:not([data-view]) #ranks .rank-name i{display:none}
+ #ranks .additional{font-size:11px}
+}
