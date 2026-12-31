@@ -8,9 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "5402403210dc53656c0e464fcd6241cb2f35c116693b87087e7697b05d58bc53",
-    "app.js": "daa8469e87d6a753a9b9457f872cb6edbb6c2e1d43f2acaed1738f10129eb186",
-    "styles.css": "c9d1d83662bbedae5eaa6163736e2d801368bdc42d219dcd46250ed1941e45bc",
+    "index.html": "6184d1b3ea5a0d50b65f7a38c35fd2edf6a10ee09410c7fd4f729f24d1307140",
+    "app.js": "96fc8eb65de4f6ad84b23a835602cff6f5e4f1578dbed91fbfad33fa1fce5b75",
+    "styles.css": "6e279fa7b618ac31d6ac4b824ee523b13624b2578f987abfec2e44338b65f63c",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
@@ -360,7 +360,7 @@ def main():
             and b'id="pooled-table"' not in contents['supplement.html']
             and b'Comparison<select id="edge">' in contents['supplement.html']
             and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='26db6121f80efb777c93d7ddea6e9a657faffae9d8f982dffa8820f6af19bcc3', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='b1d14b19efc519d9f74a2bfa04fd075b511544066576af0cb7238f42132800aa', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

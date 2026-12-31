@@ -327,19 +327,19 @@ function rankColor(score){
  return 'rgb('+blues[j].map((v,k)=>Math.round(v+(blues[j+1][k]-v)*f)).join(',')+')';
 }
 function comparisonTable(id,view,estimates){
- const {v,s,i}=state;
+ const {i}=state;
+ const pooled=view==='Pooled';
  const body=estimates.map((estimate,j)=>{
-  const {k,n}=direct(v,s,j,'three_level');
+  const counts=pooled?`<td>${estimate.k}</td><td>${estimate.n}</td>`:'';
   return `<tr class="${j===i?'selected':''}">
    <td><button class="link" data-edge="${j}" aria-pressed="${j===i}">${label[j]}</button></td>
-   <td>${k}</td><td>${n}</td><td>${show(estimate)}</td></tr>`;
+   ${counts}<td>${show(estimate)}</td></tr>`;
  }).join('');
- const note=view==='Network'
-  ?'<p class="note" id="network-scope">Counts refer to direct comparisons. Estimates use the full network.</p>':'';
- out(id,`<div class="gridbox"><table class="model-table" aria-label="${view} estimates"${note?' aria-describedby="network-scope"':''}>
-  <thead><tr><th scope="col">Comparison</th><th scope="col">Papers</th><th scope="col">Effects</th>
+ const headers=pooled?'<th scope="col">Papers</th><th scope="col">Effects</th>':'';
+ out(id,`<div class="gridbox"><table class="model-table" aria-label="${view} estimates">
+  <thead><tr><th scope="col">Comparison</th>${headers}
   <th scope="col"><span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span></th></tr></thead>
-  <tbody>${body}</tbody></table></div>${note}`);
+  <tbody>${body}</tbody></table></div>`);
 }
 function network(){
  const {v,s,i,m,z,raw}=state;

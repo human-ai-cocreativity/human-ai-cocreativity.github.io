@@ -1475,7 +1475,6 @@ body[data-view="supplement"] #network #league .bound{display:inline-block}
  :is(#pooled-table,#league) table.model-table td .bound{display:inline-block}
 }
 .model-table .bound{white-space:nowrap}
-#network-scope{text-align:center;text-wrap:balance}
 @media(max-width:720px){
  #diagram h3{margin-bottom:8px;font-size:15px}
  :is(#pooled-table,#league) table.model-table :is(th,td){font-size:12px;line-height:1.4;padding:6px 2px}
