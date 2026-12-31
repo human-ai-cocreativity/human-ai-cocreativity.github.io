@@ -8,9 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "3b7299fdef4d9a27d0fa9828e39269b1e2f74ff460cd2c79fc9628b9c11446fa",
-    "app.js": "7a0b0a8910cc361370aa16218b9936e33ff2c79c24d727e684939430fd2240cf",
-    "styles.css": "d96b20a6b7b8e6d02562c6545f12cb096e770cc77503309eb6a6286ad50d93a5",
+    "index.html": "cb99963e122d72d10996dc285de06cb6bcd87f66a9c02b9222152159dbfded6b",
+    "app.js": "d48056bcd28ba77dc3aea10985c3ab3c8475620f2b991cad9ca3e8d8028b6d8e",
+    "styles.css": "2cbf550c38289613e827f5772c01569615474c32ea9d1512f666b0cfffcdec9c",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
@@ -279,6 +279,13 @@ def supplement_page(main):
 <p class="intro"><a href="./">Main analysis</a> · <a href="./data.json" download>Download full data</a> · <a href="./task_context.json" download>Task context data</a></p>
 '''
     page = page[:start]+intro+page[end:]
+    page = page.replace('<label>Model<select id="model"></select></label>', '<label>Model<select id="model"></select></label><label>Comparison<select id="edge"></select></label>')
+    creator_details = """<details hidden id="creator-count">
+<summary><strong id="creator-value"></strong> human creators<span class="separator">, </span><span class="reference-qualifier">including reference samples and work-based estimates</span></summary>
+<div id="creator-method"></div>
+</details>
+"""
+    page = page.replace('<div class="meta-line">',creator_details+'<div class="meta-line">')
     page = page.replace('href="./supplement.html" id="supplement-link">Data and supplementary analyses',
                         'href="./">Return to main analysis')
     return page.encode('utf8')
@@ -319,13 +326,21 @@ def main():
     snapshot=json.loads(contents["data.json"])
     validate_release(snapshot)
     require(ASSETS['styles.css'][:14].encode() in contents['index.html']
-            and b'id="creator-count"' in contents['index.html'] and b'creator_estimate' in contents['app.js'],
+            and b'id="creator-count"' not in contents['index.html']
+            and b'id="edge"' not in contents['index.html']
+            and b'class="model-table"' in contents['app.js']
+            and b'Default comparison' not in contents['index.html']
+            and b'id="creator-link"' in contents['app.js'] and b'creator_estimate' in contents['app.js'],
             'Creator estimate or stylesheet not linked.')
     validate_context(json.loads(contents["task_context.json"]),snapshot)
     require(ASSETS['task_context.json'].encode() in contents['app.js'], 'Task context not linked.')
     require(ASSETS['app.js'][:14].encode() in contents['index.html'], 'Stale script reference.')
     contents['supplement.html']=supplement_page(contents['index.html'])
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='f42cb972defe266c8de792b00b7d4f99ec8b1172d836cd091dd186420bd24f99', 'Supplement changed.')
+    require(b'id="creator-count"' in contents['supplement.html']
+            and b'id="creator-method"' in contents['supplement.html']
+            and b'Comparison<select id="edge">' in contents['supplement.html']
+            and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='117b3b8c7298e338178203c314c004af164d222241a6c06858e92662902cbe8a', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

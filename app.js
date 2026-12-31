@@ -32,14 +32,18 @@ const doi=(id,title)=>id&&/^10\.\d{4,9}\//.test(id)?`<a href="https://doi.org/${
 const entry=r=>r.doi?doi(r.doi,r.citation):r.source_url?`<a href="${esc(r.source_url)}" target="_blank" rel="noreferrer noopener">${esc(r.citation)}</a>`:esc(r.citation||r.label);
 const empty=t=>`<p class="empty">${esc(t)}</p>`;
 const label=['Human–AI vs human','AI vs human','Human–AI vs AI'];
-const models={network:'Full network · CR2',three_level:'Multilevel · CR2'};
+const models=supplement?{network:'Full network · CR2',three_level:'Multilevel · CR2'}:{network:'Network · CR2',three_level:'Pooled · CR2'};
 if(supplement)Object.assign(models,{two_level:'Random effects · CR2',fixed:'Fixed effect · CR2',unweighted:'Unweighted mean · CR2'});
 const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creative task',mod_domain_breadth:'Domain breadth',mod_design:'Study design',mod_collaboration_family4:'Collaboration type',mod_rater_type:'Rater type'};
 const ROOT=D0;
 const estimate=ROOT.creator_estimate;
 if(estimate.applies_to!==ROOT.version || !estimate.is_estimate || ROOT.unique_creators!==null)throw Error('Creator estimate mismatch');
-$('creator-value').textContent='≈'+estimate.estimated_human_creators.toLocaleString('en-US');
-out('creator-method',estimate.description.map(t=>'<p>'+esc(t)+'</p>').join(''));
+const creatorDisplay='≈'+estimate.estimated_human_creators.toLocaleString('en-US');
+if(supplement){
+ $('creator-value').textContent=creatorDisplay;
+ out('creator-method',estimate.description.map(t=>'<p>'+esc(t)+'</p>').join(''));
+ $('creator-count').open=location.hash==='#creator-count';
+}
 function correctionNote(id){
  const note=ROOT.corrections[id];
  if(!note)return '';
@@ -83,9 +87,12 @@ function table(head,rows,sel=-1){
  return `<div class="gridbox"><table><thead><tr>${head.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${rows.map((r,j)=>`<tr${j===sel?' class="selected"':''}>${r.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 let state,individual=[],funnelRows=[],visible=[];
-function choose(id,value){
- $(id).value=String(value);
- if($(id).value!==String(value))throw Error('Invalid selection');
+let selectedEdge=0;
+function selectEdge(value){
+ const edge=Number(value);
+ if(!Number.isInteger(edge)||!label[edge])throw Error('Invalid comparison');
+ selectedEdge=edge;
+ if(supplement)$('edge').value=String(edge);
  render();
 }
 let evidenceScope='all';
@@ -94,7 +101,7 @@ out('scope',paperOptions);
 function scopeChange(event){
  const el=event.currentTarget,k=el.value;
  evidenceScope=k==='all'?'all':'edge';
- if(k!=='all'&&state.i!==+k)choose('edge',k);
+ if(k!=='all'&&state.i!==+k)selectEdge(k);
  else {evidenceOverview();references()}
  if(el.id==='ev-scope')$('ev-scope').focus({preventScroll:true});
 }
@@ -288,21 +295,30 @@ function evidenceOverview(){
 
 function overview(){
  const {v,s,i,m,z,pooled}=state;
- const tally=$('creator-count');
- tally.hidden=v!=='main';
- if(tally.hidden)tally.open=false;
- $('release-note').textContent=v==='main'?'Living update · Not peer reviewed':'Sensitivity only · Includes borderline outcomes · Not peer reviewed';
- out('totals',[[z.reports,'papers','studies'],[z.direct_effects,'direct effects','forest'],[z.nonredundant,'nonredundant contrasts','network']].map(([x,t,a])=>`<a href="#${a==='forest'?'studies':a}" data-count="${a}"><strong>${x}</strong>${t}</a>`).join(''));
+ if(supplement){
+  const tally=$('creator-count');
+  tally.hidden=v!=='main';
+  if(tally.hidden)tally.open=false;
+ }
+ $('release-note').textContent=!supplement?'Living update':v==='main'?'Living update · Not peer reviewed':'Sensitivity only · Includes borderline outcomes · Not peer reviewed';
+ const third=supplement
+  ?`<a href="#network" data-count="network"><strong>${z.nonredundant}</strong>nonredundant contrasts</a>`
+  :`<a id="creator-link" href="./supplement.html#creator-count"><strong id="creator-value">${creatorDisplay}</strong><span>estimated human creators</span></a>`;
+ out('totals',`<a href="#studies" data-count="studies"><strong>${z.reports}</strong>papers</a><a href="#studies" data-count="forest"><strong>${z.direct_effects}</strong>direct effects</a>`+third);
  $('context').textContent=`${m==='network'?'Network':models[m].split(' ·')[0]} · ${label[i]}`;
+ const networkView=m==='network';
+ $('estimate-heading').textContent=networkView?'Network estimates':'Pooled results';
+ $('results').classList.toggle('network-estimates',networkView&&!supplement);
  out('results',pooled.map((a,j)=>{
   const {n,k}=direct(v,s,j,m);
   const tag=a.df<2?'Sparse · df < 2':a.lower>0?['Human–AI higher','AI higher','Human–AI higher'][j]:a.upper<0?['Human higher','Human higher','AI higher'][j]:'CI includes zero';
   const ht=a.i2==null||m==='network'?'':` · I² ${a.i2>99.9?'&gt;99.9':fmt(a.i2,1)}%`;
+  const counts=!supplement&&networkView?'':`<small class="inputs">${n} ${supplement?'direct effects':'effects'}</small><small class="reports">${k} papers${ht}</small>`;
   return `<button data-edge="${j}" class="result" aria-pressed="${i===j}"><span class="pair">${label[j]}</span><strong class="${style(a)}">${signed(a.estimate)}</strong>
    <small class="ci">95% CI ${ci(a)}</small>
-   <small class="inputs">${n} direct effects</small><small class="reports">${k} papers${ht}</small><b class="${a.df<2?'neutral':style(a)}">${tag}</b></button>`;
+   ${counts}<b class="${a.df<2?'neutral':style(a)}">${tag}</b></button>`;
  }).join(''));
- $('selection').textContent=m==='network'?'All '+z.network_effects+' comparisons contribute. Each of '+z.three_arm_outcomes+' three-arm outcomes provides two nonredundant contrasts.':'Positive values favour the first condition.';
+ $('selection').textContent=!supplement&&m==='network'?'':m==='network'?'All '+z.network_effects+' comparisons contribute. Each of '+z.three_arm_outcomes+' three-arm outcomes provides two nonredundant contrasts.':'Positive values favour the first condition.';
 }
 // Figure 3a. The reference values below set the plotting scale, not the observed counts.
 function rankColor(score){
@@ -331,7 +347,7 @@ function network(){
   const x=(u.x+w.x)/2+sx*19,y=(u.y+w.y)/2+sy*(sx?19:14);
   const weight=1.2*(.85+5*Math.sqrt(sets/z.reports));
   const path=`M${u.x} ${u.y}L${w.x} ${w.y}`;
-  const tip=`${label[j]} · ${sets} comparison sets · ${count(rows)} papers · ${rows.length} direct effects`;
+  const tip=`${label[j]} · ${sets} comparison sets`+(supplement?` · ${count(rows)} papers · ${rows.length} direct effects`:'');
   return {j,n:rows.length,svg:`<g class="comparison-line" role="button" data-edge="${j}" tabindex="0" aria-pressed="${j===i}" aria-label="${tip}">
    <title>${tip}</title>
    <path class="ink" d="${path}" fill="none" stroke="#a7adb2" stroke-linecap="round" stroke-width="${weight.toFixed(3)}"/>
@@ -352,6 +368,17 @@ function network(){
    `<span class="rank-name"><i aria-hidden="true" style="background:${r.color};border-color:${r.outline}"></i>${r.name}</span>`,
    r.k_articles,r.rank,`<span class="score-value">${fmt(r.rank_score)}<span class="bar" aria-hidden="true"><i style="width:${r.rank_score*100}%"></i></span></span>`
  ])));
+ if(!supplement){
+  const pooled=m==='three_level';
+  const view=pooled?'Pooled':'Network';
+  const body=links.map(({j,n})=>`<tr class="${j===i?'selected':''}">
+   <td><button class="link" data-edge="${j}" aria-pressed="${j===i}">${label[j]}</button></td>
+   ${pooled?`<td>${n}</td>`:''}<td>${show(state.pooled[j])}</td></tr>`).join('');
+  out('league',`<div class="gridbox"><table class="model-table" aria-label="${view} estimates">
+   <thead><tr><th scope="col">Comparison</th>${pooled?'<th scope="col">Effects</th>':''}<th scope="col">${view} Hedges’ <i>g</i> [95% CI]</th></tr></thead>
+   <tbody>${body}</tbody></table></div>`);
+  return;
+ }
  const rows=links.map(({j,n})=>`<tr class="${j===i?'selected':''}">
   <td><button class="link" data-edge="${j}" aria-pressed="${j===i}">${label[j]}</button></td>
   <td>${n}</td><td>${show(direct(v,s,j,m))}</td><td>${show(summary(v,s,j,'network'))}</td></tr>`).join('');
@@ -390,7 +417,7 @@ function forest(){
  const plotWidth=Math.max(75,$('forest-frame').clientWidth*(innerWidth<630?.40:.55)),scale=500/plotWidth;
  const row=(tag,attr,left,inner,right,axis=false)=>`<${tag} class="frow" ${attr}><span>${left}</span>${graph(inner,axis)}<span>${right}</span></${tag}>`;
  const ticks=[min,0,max].filter((a,j,r)=>r.indexOf(a)===j).map(g=>`<text x="0" y="17" transform="translate(${X(g)} 0) scale(${scale} 1)" text-anchor="${g===min?'start':g===max?'end':'middle'}" font-size="10" fill="#325575">${g}</text>`).join('');
- out('axis',row('div','','Paper',ticks,'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>',true));
+ out('axis',row('div','',supplement?'Paper':'Direct effects',ticks,'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>',true));
  out('rows',individual.map((r,j)=>{
   const gap=1.96*Math.sqrt(r.v),size=3+8*Math.pow(least/r.v,.25);
   return row('button',`data-detail="${j}" title="${esc(citation(r))}"`,esc(ref.get(r.id).label),
@@ -469,21 +496,21 @@ function moderators(){
  const separate=r.id==='task_context';
  const count=family.length;
  const correction=family.every(x=>x.bh>=.05)?'No test met the 5% FDR threshold.':'';
- const intro=supplement?'Exploratory · Multilevel CR2':'Theory-guided selection · Exploratory · Unadjusted <i>p</i> values';
- out('mod-intro',`${label[i]} · ${intro}`);
+ $('mod-intro').textContent=label[i]+(supplement?' · Exploratory · Multilevel CR2':'');
+ if(!supplement)$('supplement-link').href=separate?'./supplement.html':'./supplement.html?factor='+encodeURIComponent(r.id);
  const gcell=(z,lo,hi)=>show({estimate:z,lower:lo,upper:hi});
  const test=`<div class="mod-test">
  <div><small>${tLabel}</small><strong>F(${r.df1}, ${fmt(r.df2)}) = ${fmt(r.F)}</strong></div>
- <div><small><i>p</i>${supplement?' / BH-adjusted <i>p</i>':''}</small><strong data-mod-p>${pv(r.p)}${supplement?' / '+pv(r.bh):''}</strong></div>
+ <div><small>Nominal <i>p</i>${supplement?' / BH-adjusted <i>p</i>':''}</small><strong data-mod-p>${pv(r.p)}${supplement?' / '+pv(r.bh):''}</strong></div>
  <div><small>Evidence</small><strong>${r.articles} papers · ${r.k} effects</strong></div></div>`;
  const tab=table([r.type==='continuous'?'Coefficient':'Level',r.type==='continuous'?'Estimate [95% CI]':'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>','<i>p</i>','Papers / effects'],r.groups.map(g=>[esc(g.label),gcell(g.g,g.lo,g.hi),pv(g.p),g.articles+' / '+g.k]));
  const delta=separate?`<p class="note">Practice task minus test · Δ<i>g</i> ${gcell(r.difference,r.lo,r.hi)}</p>`:'';
  const foot=supplement
-  ?`Benjamini–Hochberg correction across ${count} tests. ${correction} <a href="./?factor=task_context#moderator">Separate task context test</a>`
+  ?`Pooled estimates use direct comparisons in a multilevel CR2 model. Moderator tests use that model regardless of the selected view. The main page shows 12 theory-guided exploratory tests with unadjusted <i>p</i> values. Benjamini–Hochberg correction across ${count} tests. ${correction} <a href="./?factor=task_context#moderator">Separate task context test</a>`
   :separate
    ?`Tested separately from the ${count} moderators. <a href="./task_context.json" download>Task context data</a>`
-   :`${correction} <a href="./supplement.html?factor=${encodeURIComponent(r.id)}#moderator">Full results and correction for ${count} tests</a>`;
- out('mods',test+(r.note?`<p class="caption">${esc(r.note)}</p>`:'')+tab+delta+`<p class="note" id="mod-note">${foot}</p>`);
+   :'';
+ out('mods',test+(r.note?`<p class="caption">${esc(r.note)}</p>`:'')+tab+delta+(foot?`<p class="note" id="mod-note">${foot}</p>`:''));
  const headings=['Moderator','Papers','Effects','<i>p</i>'];
  if(supplement)headings.push('BH <i>p</i>');
  const rows=tests.map(x=>{
@@ -539,7 +566,7 @@ function reportDetail(a,across=false){
  $('detail').showModal();
 }
 function render(event){
- const v=$('version').value,s='all',m=$('model').value,i=+$('edge').value;
+ const v=$('version').value,s='all',m=$('model').value,i=supplement?+$('edge').value:selectedEdge;
  if(supplement&&(v==='v36'||v==='v35'||ROOT.archive_versions.includes(v))){
   const query=new URLSearchParams({snapshot:v,model:m,edge:i});
   $('version').value=ROOT.versions[0];
@@ -557,11 +584,13 @@ function render(event){
  state={v,s,i,m,pooled,meta:new Map(D.evidence[v].map(x=>[x.report_id,x])),selected:pooled[i],z:lookup(v)[s],raw:records(v,s),rows:records(v,s,i)};
  overview();evidenceOverview();network();forest();funnel();moderators();references();
 }
-out('model',keyed(models));out('edge',options(label));out('forest-edge',options(label));out('funnel-edge',options(label));out('factor',keyed(factors));
+out('model',keyed(models));if(supplement)out('edge',options(label));out('forest-edge',options(label));out('funnel-edge',options(label));out('factor',keyed(factors));
 out('version',versions.map(v=>`<option value="${v}">${esc(versionNames[v])}</option>`).join(''));
 const requestedSnapshot=new URLSearchParams(location.search).get('snapshot');
 $('version').value=supplement&&requestedSnapshot==='boundary'?'boundary':'main';
-for(const id of ['version','model','edge'])$(id).onchange=render;
+for(const id of ['version','model'])$(id).onchange=render;
+if(supplement)$('edge').onchange=render;
+else $('model').title='Network meta-analysis or pooled multilevel direct comparisons, both with CR2 inference.';
 $('sort').onchange=forest;
 $('forest-edge').onchange=forest;
 $('funnel-edge').onchange=funnel;
@@ -576,7 +605,9 @@ $('edit').onclick=()=>{
 };
 $('reset').onclick=()=>{evidenceScope='all';
  if(location.search)history.replaceState(null,'',location.pathname+location.hash);
- for(const [id,value] of Object.entries({bibsort:'author',version:ROOT.versions[0],model:'network',edge:'0',scope:'all',sort:'g',factor:supplement?'P':modules[0][1][0],query:''}))$(id).value=value;
+ selectedEdge=0;
+ if(supplement)$('edge').value='0';
+ for(const [id,value] of Object.entries({bibsort:'author',version:ROOT.versions[0],model:'network',scope:'all',sort:'g',factor:supplement?'P':modules[0][1][0],query:''}))$(id).value=value;
  render();
 };
 $('close').onclick=()=>$('detail').close();
@@ -584,8 +615,8 @@ document.addEventListener('click',event=>{
  const el=event.target.closest('[data-primary],[data-edge],[data-ref],[data-detail],[data-count]');
  if(!el)return;
  const a=el.dataset;
- if('primary' in a){choose('edge',0);$('moderator').scrollIntoView({block:'start'})}
- if('edge' in a){const keep=el.closest('#results,#diagram,#league');choose('edge',a.edge);if(keep)keep.querySelector('[data-edge="'+a.edge+'"]').focus({preventScroll:true})}
+ if('primary' in a){selectEdge(0);$('moderator').scrollIntoView({block:'start'})}
+ if('edge' in a){const keep=el.closest('#results,#diagram,#league');selectEdge(a.edge);if(keep)keep.querySelector('[data-edge="'+a.edge+'"]').focus({preventScroll:true})}
  if('count' in a&&['studies','forest'].includes(a.count)){
   evidenceScope='all';$('query').value='';evidenceOverview();references();
  }

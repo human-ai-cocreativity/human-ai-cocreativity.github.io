@@ -1458,3 +1458,24 @@ main>#pooled{margin-top:var(--gap)}
  #home #creator-count summary .separator{display:none}
  #creator-method{padding-inline:3px}
 }
+@media(max-width:720px){
+ body:not([data-view]) #home #totals{align-items:stretch}
+ body:not([data-view]) #home #creator-link{flex-grow:1.32}
+ body:not([data-view]) #creator-value{font-size:clamp(17px,5.4vw,23px);white-space:nowrap}
+ body:not([data-view]) #creator-link span{text-wrap:balance}
+}
+
+@media(min-width:826px){
+ body:not([data-view]) #filters #selectors{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#network #league .model-table th:last-child,#network #league .model-table td:last-child{text-align:right;padding-right:16px}
+#network #league .model-table th:first-child,#network #league .model-table td:first-child{max-width:none;text-align:left}
+@media(max-width:720px){
+ #network #league .model-table th:last-child,#network #league .model-table td:last-child{padding-right:6px}
+ #network #league .model-table th:first-child{width:37%}
+ #network #league .model-table th{line-height:1.35}
+}
+@media(max-width:670px){
+ #results.network-estimates .result{grid-template-areas:"pair score" "tag ci";align-items:center}
+ #results.network-estimates .result b{justify-self:start}
+}
