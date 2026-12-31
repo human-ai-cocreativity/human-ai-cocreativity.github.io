@@ -10,8 +10,8 @@ async function verifiedJSON(file,expected){
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
 const [D0,contextData]=await Promise.all([
- verifiedJSON('data.json','900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606'),
- verifiedJSON('task_context.json','edb8a701f42d52f690300e032ae1a96f99361777feab2abd57249af6c0a31f89')
+ verifiedJSON('data.json','f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77'),
+ verifiedJSON('task_context.json','a41c3259c33de70aaf5519a3bb3dbcea84dd1bd323c543a98586cbf4762af76a')
 ]);
 if(D0.version!==contextData.version)throw Error('Task context version mismatch');
 document.querySelector('main').hidden=false;
@@ -36,6 +36,16 @@ const models={network:'Full network · CR2',three_level:'Multilevel · CR2'};
 if(supplement)Object.assign(models,{two_level:'Random effects · CR2',fixed:'Fixed effect · CR2',unweighted:'Unweighted mean · CR2'});
 const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creative task',mod_domain_breadth:'Domain breadth',mod_design:'Study design',mod_collaboration_family4:'Collaboration type',mod_rater_type:'Rater type'};
 const ROOT=D0;
+const estimate=ROOT.creator_estimate;
+if(estimate.applies_to!==ROOT.version || !estimate.is_estimate || ROOT.unique_creators!==null)throw Error('Creator estimate mismatch');
+$('creator-value').textContent='≈'+estimate.estimated_human_creators.toLocaleString('en-US');
+out('creator-method',estimate.description.map(t=>'<p>'+esc(t)+'</p>').join(''));
+function correctionNote(id){
+ const note=ROOT.corrections[id];
+ if(!note)return '';
+ const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>';
+ return '<p class="source-note">'+esc(note.summary)+' '+link(note.url,note.version)+' · '+link(note.source,id==='R151'?'Data':'Analysis code')+'</p>';
+}
 const versions=supplement?ROOT.versions:['main'];
 const modules=[
  ['Person & task',['knowledge','experience','brief','task_context']],
@@ -278,6 +288,9 @@ function evidenceOverview(){
 
 function overview(){
  const {v,s,i,m,z,pooled}=state;
+ const tally=$('creator-count');
+ tally.hidden=v!=='main';
+ if(tally.hidden)tally.open=false;
  $('release-note').textContent=v==='main'?'Living update · Not peer reviewed':'Sensitivity only · Includes borderline outcomes · Not peer reviewed';
  out('totals',[[z.reports,'papers','studies'],[z.direct_effects,'direct effects','forest'],[z.nonredundant,'nonredundant contrasts','network']].map(([x,t,a])=>`<a href="#${a==='forest'?'studies':a}" data-count="${a}"><strong>${x}</strong>${t}</a>`).join(''));
  $('context').textContent=`${m==='network'?'Network':models[m].split(' ·')[0]} · ${label[i]}`;
@@ -360,7 +373,7 @@ function details(x){
  ['Three-arm scale',x.common_sd==null?'':`Pooled SD ${fmt(x.common_sd,5)} · Hedges correction ${fmt(x.common_J,6)}`],
 ];
  $('detail-title').textContent=r.label;
- out('detail-body',`<p>${entry(r)}</p><dl>${fields.filter(x=>x[1]).map(([title,t])=>`<dt>${title}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`);
+ out('detail-body',`<p>${entry(r)}</p>${correctionNote(r.report_id)}<dl>${fields.filter(x=>x[1]).map(([title,t])=>`<dt>${title}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`);
  $('detail').showModal();
 }
 function forest(){
@@ -521,7 +534,7 @@ function reportDetail(a,across=false){
  const modelDetails=named.length?'<dl>'+named.map(([k,n])=>'<dt>'+esc(k)+'</dt><dd>'+esc(n)+'</dd>').join('')+'</dl>':'';
  $('detail-title').textContent=a.label;
  const meta=[esc(a.report_id),rows.length+(rows.length===1?' effect':' effects'),a.doi?doi(a.doi):''].filter(Boolean).join(' · ');
- out('detail-body',`<p>${entry(a)}</p><p class="paper-meta">${meta}</p>`+modelDetails+table(['Effect · indicator','Comparison','g'],rows.map((x,j)=>[`<button class="link" data-source-row="${j}">${esc(x.effect+(x.mod_outcome_family?' · '+x.mod_outcome_family:''))}</button>`,esc(x.edge),fmt(x.g)])));
+ out('detail-body',`<p>${entry(a)}</p><p class="paper-meta">${meta}</p>`+correctionNote(a.report_id)+modelDetails+table(['Effect · indicator','Comparison','g'],rows.map((x,j)=>[`<button class="link" data-source-row="${j}">${esc(x.effect+(x.mod_outcome_family?' · '+x.mod_outcome_family:''))}</button>`,esc(x.edge),fmt(x.g)])));
  $('detail-body').querySelectorAll('[data-source-row]').forEach(b=>b.onclick=()=>details(rows[+b.dataset.sourceRow]));
  $('detail').showModal();
 }

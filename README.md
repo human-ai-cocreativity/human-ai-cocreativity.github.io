@@ -14,13 +14,28 @@ The main dashboard focuses on two models (full network and multilevel direct com
 
 Eleven of the displayed moderators come from the original set of 49 tests. The [supplementary dashboard](https://human-ai-cocreativity.github.io/supplement.html#moderator) provides all 49 nominal and Benjamini–Hochberg adjusted test probabilities. None met the 5% false discovery rate threshold. The [task context contrast](https://human-ai-cocreativity.github.io/?factor=task_context#moderator) was tested separately and does not belong to that correction family. Its [source statistics](task_context.json) are the three primary rows of the locked task context analysis. Applied tasks include coursework, design briefs and workplace tasks. Some papers contribute to both levels.
 
-The supplement retains the [183-paper sensitivity analysis](https://human-ai-cocreativity.github.io/supplement.html?snapshot=boundary), all five models, historical snapshots and downloads. The complete analysis data and all archived data files are unchanged.
+The supplement retains the [183-paper sensitivity analysis](https://human-ai-cocreativity.github.io/supplement.html?snapshot=boundary), all five models, historical snapshots and downloads. All historical snapshots retain their original data and analysis conventions.
 
 ## Data and scope
 
-[Snapshot data](data.json) uses version `nhb181-strict-20261231-v1`. Select `variants.main` or `variants.boundary` before joining tables. Within each view, `pool` links to references by paper ID and annotations by effect ID. Network and direct sampling variances are distinct. The rows of `sampling_covariance` contain two effect IDs and the value of a nonzero upper-triangle entry, including diagonal variances. Mirror off-diagonal entries and fill omitted entries with zero.
+[Snapshot data](data.json) uses version `nhb181-strict-20261231-audit43-rc1`. Select `variants.main` or `variants.boundary` before joining tables. Within each view, `pool` links to references by paper ID and annotations by effect ID. Network and direct sampling variances are distinct. The rows of `sampling_covariance` contain two effect IDs and the value of a nonzero upper-triangle entry, including diagonal variances. Mirror off-diagonal entries and fill omitted entries with zero.
 
-The creator sample sizes and task units differ across studies. An unduplicated participant count and an independent experiment count are unavailable. For 764 comparisons the reported arm statistics allow reconstruction of the standardized difference. The other 85 comparisons use documented extractions or conversions. Publication years and AI generators describe the selected papers. Unverified model identities are shown separately. The forest and funnel comparison selectors work independently. The funnel uses the direct estimate as its centre.
+## 31 December 2026 correction
+
+The two corrected papers contribute 43 AI–human comparisons. Counts of papers and comparisons are unchanged. The updated data cover both the main and sensitivity views, including the full covariance, network estimates, ranking and alternative direct models.
+
+* [Liu et al., v3](https://arxiv.org/abs/2603.19087v3) contributed 42 contrasts. We replaced questionnaire column indices with the [actual ratings](https://osf.io/xp4ed/) in `response_str`. We average ratings for each idea and account for the number of human creators and distinct AI prompts when calculating precision. Both sets of ideas were rephrased by the same model after generation.
+* [Stevenson et al., v1](https://arxiv.org/abs/2206.08932v1) contributed one tin-can flexibility contrast. The [authors’ analysis](https://github.com/cstevenson-uva/creAI-gpt3/blob/67dd48660051d33c5abc2c7257717804367b3c42/aut_pilot_ICCC22/compare_human_gpt3_flexibility.R) identifies 39 people and 48 GPT-3 lists for this outcome.
+
+Arm means, pooled standard deviations and correction factors reproduce 765 standardized differences. The remaining 84 have documented extraction or conversion methods. The [earlier analysis](https://github.com/human-ai-cocreativity/human-ai-cocreativity.github.io/tree/93a9548b84563f0a1aaf1d9da818f11414b44436) remains available.
+
+## Estimated human creators
+
+Approximately 35,200 human creators, including reference samples and work-based estimates, are represented in the main analysis. This estimate covers all 181 papers. We counted people who created work alone or with AI, removed known overlaps and used study designs or authorship credits to estimate missing counts. The total includes 10,033 human reference records from the Divergent Association Task, about 1,000 historical applicants and 1,661 distinct platform accounts. For 775 works in three papers with no linked authors, we assumed one creator per distinct work. Some people may have contributed more than once, and some works may have multiple authors. The estimate does not affect effect sizes or statistical weights.
+
+The count is a descriptive estimate. Both the unique human count and the independent experiment count remain unknown. The estimate applies only to the 181-paper analysis.
+
+Publication years and AI generators describe the selected papers. Unverified model identities are shown separately. The forest and funnel comparison selectors work independently. The funnel uses the direct estimate as its centre.
 
 The [v36 archive](v36/), [v35 archive](previous/) and [earlier snapshots](archive/) retain their own data and analysis conventions.
 

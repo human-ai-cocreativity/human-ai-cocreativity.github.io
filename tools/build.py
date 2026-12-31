@@ -8,10 +8,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "bc8fecb9a93686dde8dc734cd2c34ab3e8ab46805888935544f0f9e4d59a2710",
-    "app.js": "11a0c54fb49a9232ba517dc85d28398460b07b2797b773469395c1f211f29d59",
-    "styles.css": "61e98d483c235c38606ddada1c8f32c158b049865687ab7c3af03b480366da43",
-    "data.json": "900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606",
+    "index.html": "3b7299fdef4d9a27d0fa9828e39269b1e2f74ff460cd2c79fc9628b9c11446fa",
+    "app.js": "7a0b0a8910cc361370aa16218b9936e33ff2c79c24d727e684939430fd2240cf",
+    "styles.css": "d96b20a6b7b8e6d02562c6545f12cb096e770cc77503309eb6a6286ad50d93a5",
+    "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
     "archive/styles.css": "a5ba3b3996104a163ea226c2e69fe89e0a09cfebc48e243440fc27ff9ce7e5c9",
@@ -24,7 +24,7 @@ ASSETS = {
     "v36/app.js": "321741735fdf1774cde75240f36c20cbb108f6e197bc80476269fe341f5d0ec6",
     "v36/styles.css": "1ea54171a2ecc25b5278c34233ea99e2c97bcf7c0f7910dd1549a0db528c031f",
     "v36/data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9",
-    "task_context.json": "edb8a701f42d52f690300e032ae1a96f99361777feab2abd57249af6c0a31f89"
+    "task_context.json": "a41c3259c33de70aaf5519a3bb3dbcea84dd1bd323c543a98586cbf4762af76a"
 }
 INVENTORY = set(ASSETS) | {
     ".gitignore", ".gitattributes", "tools/build.py", "README.md",
@@ -182,9 +182,18 @@ def validate_current(d):
 
 def validate_release(payload):
     import math
-    require(set(payload) == {"version","date","variants","versions","history","archive_versions"}
-            and payload["version"] == "nhb181-strict-20261231-v1"
+    require(set(payload) == {"version","date","variants","versions","history","archive_versions","unique_creators","independent_experiments","creator_estimate","corrections"}
+            and payload["version"] == "nhb181-strict-20261231-audit43-rc1"
             and payload["date"] == "2026-12-31", "Unknown research snapshot.")
+    tally = payload["creator_estimate"]
+    require(payload["unique_creators"] is None and payload["independent_experiments"] is None
+            and tally["applies_to"] == payload["version"] and tally["is_estimate"] is True
+            and tally["unique_creators"] is None and tally["verified_unique_total"] is False
+            and tally["not_for_weighting"] is True and tally["model_changes"] is False
+            and tally["unlinked_works"] == 775 and tally["coverage"]["reports_with_new_work_fallback"] == 3
+            and tally["estimated_human_creators"] == 35200 and len(tally["description"]) >= 2
+            and tally["coverage"] == {'reports_in_scope': 181, 'reports_with_any_estimate': 181, 'reports_fully_counted': 181, 'reports_partially_counted': 0, 'reports_not_counted': 0, 'raw_effects': 849, 'effects_with_creator_estimate': 849, 'network_basis': 822, 'dependency_clusters': 178, 'reports_with_new_work_fallback': 3, 'effects_linked_to_new_work_fallback': 9}, "Invalid creator estimate or scope.")
+    require(set(payload['corrections']) == {'R151','R154'},'Unexpected correction set.')
     require(payload["versions"] == ["main","boundary","v36","v35","126","125","121","119","118","115","103"]
             and [r["id"] for r in payload["history"]] == ["main","boundary"]+payload["versions"][2:][::-1]
             and payload["archive_versions"] == payload["versions"][4:][::-1]
@@ -210,6 +219,14 @@ def validate_release(payload):
         require(len({r["effect"] for r in rows})==observed==len(d["annotations"]) and
                 all(d["annotations"][r["effect"]]["outcome"] and d["annotations"][r["effect"]]["locator"] for r in rows),
                 "Effect annotation missing.")
+        for paper, expected in [('R151',42),('R154',1)]:
+            fixes = [x for x in rows if x['id']==paper]
+            require(len(fixes)==expected==payload['corrections'][paper]['effects']
+                    and all(r['edge']==d['edges'][1] and not r['three'] and r['basis']
+                            and d['annotations'][r['effect']].get('units')
+                            and d['annotations'][r['effect']].get('basis')
+                            and r['g']==r['net_g'] and r['v']==r['net_v'] for r in fixes),
+                    'Corrections or provenance incomplete.')
         validate_covariance(d, version)
         bib={r["report_id"]:r for r in d["refs"]}
         require(len(bib)==papers==len(d["refs"])==len(d["evidence"][version])
@@ -301,11 +318,14 @@ def main():
     require(ASSETS["v36/data.json"].encode() in contents["v36/app.js"], "v36 archive mismatch.")
     snapshot=json.loads(contents["data.json"])
     validate_release(snapshot)
+    require(ASSETS['styles.css'][:14].encode() in contents['index.html']
+            and b'id="creator-count"' in contents['index.html'] and b'creator_estimate' in contents['app.js'],
+            'Creator estimate or stylesheet not linked.')
     validate_context(json.loads(contents["task_context.json"]),snapshot)
     require(ASSETS['task_context.json'].encode() in contents['app.js'], 'Task context not linked.')
     require(ASSETS['app.js'][:14].encode() in contents['index.html'], 'Stale script reference.')
     contents['supplement.html']=supplement_page(contents['index.html'])
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='2a6bcce1c124121644a69de07d5a902be3507ce2d52d73d65ed480bc5371b8ee', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='f42cb972defe266c8de792b00b7d4f99ec8b1172d836cd091dd186420bd24f99', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

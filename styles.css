@@ -1441,3 +1441,20 @@ main>#pooled{margin-top:var(--gap)}
 #moderator :is(.mod-test small, th) i{font-style:italic;font-weight:400}
 
 #release-note{font-weight:600}#mods .mod-test strong{font-variant-numeric:tabular-nums}#mod-tools label,#factor{max-width:100%}#mod-summary .gridbox{overflow-x:auto}.mod-test>div{min-width:0}#release-note{overflow-wrap:anywhere}
+#home #creator-count{border:0;padding:0;max-width:780px;margin:10px auto 0}
+#home #creator-count[hidden]{display:none}
+#home #creator-count summary{width:fit-content;max-width:100%;margin:auto;min-height:0;padding:7px 10px;line-height:1.45;font-weight:500;font-size:15px;color:var(--navy);text-wrap:balance}
+#creator-count summary::marker{color:var(--link);font-size:.8em}
+#creator-count summary:hover{color:var(--link)}
+#creator-value{font-weight:700}
+#creator-method{margin:0 auto 9px;padding:0 14px 10px;text-align:left;color:#344e64}
+#home #creator-method p,.source-note{font-size:14px;line-height:1.55;margin:7px 0}
+#home #creator-count+.meta-line{margin-top:3px}
+#home #creator-count[hidden]+.meta-line{margin-top:16px}
+@media(max-width:720px){
+ #home #creator-count{margin-top:6px}
+ #home #creator-count summary{font-size:14px;padding:10px 3px}
+ #home #creator-count summary .reference-qualifier{display:block;font-size:13px}
+ #home #creator-count summary .separator{display:none}
+ #creator-method{padding-inline:3px}
+}
