@@ -1,11 +1,19 @@
 'use strict';
 async function start(){
-const res=await fetch('./data.json?release=900f7edd9e92',{credentials:'omit',cache:'no-store',redirect:'error'});
-if(!res.ok)throw Error('Unavailable snapshot');
-const bytes=await res.arrayBuffer();
-const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-if(hash!=='900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606')throw Error('Snapshot mismatch');
-const D0=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+const supplement=document.body.dataset.view==='supplement';
+async function verifiedJSON(file,expected){
+ const res=await fetch('./'+file+'?release='+expected.slice(0,12),{credentials:'omit',cache:'no-store',redirect:'error'});
+ if(!res.ok)throw Error('Unavailable snapshot');
+ const bytes=await res.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ if(hash!==expected)throw Error('Snapshot mismatch');
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+const [D0,contextData]=await Promise.all([
+ verifiedJSON('data.json','900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606'),
+ verifiedJSON('task_context.json','edb8a701f42d52f690300e032ae1a96f99361777feab2abd57249af6c0a31f89')
+]);
+if(D0.version!==contextData.version)throw Error('Task context version mismatch');
 document.querySelector('main').hidden=false;
 document.querySelector('nav').hidden=false;
 document.querySelector('#loading').hidden=true;
@@ -24,9 +32,29 @@ const doi=(id,title)=>id&&/^10\.\d{4,9}\//.test(id)?`<a href="https://doi.org/${
 const entry=r=>r.doi?doi(r.doi,r.citation):r.source_url?`<a href="${esc(r.source_url)}" target="_blank" rel="noreferrer noopener">${esc(r.citation)}</a>`:esc(r.citation||r.label);
 const empty=t=>`<p class="empty">${esc(t)}</p>`;
 const label=['Human–AI vs human','AI vs human','Human–AI vs AI'];
-const models={network:'Full network · CR2',three_level:'Multilevel · CR2',two_level:'Random effects · CR2',fixed:'Fixed effect · CR2',unweighted:'Unweighted mean · CR2'};
+const models={network:'Full network · CR2',three_level:'Multilevel · CR2'};
+if(supplement)Object.assign(models,{two_level:'Random effects · CR2',fixed:'Fixed effect · CR2',unweighted:'Unweighted mean · CR2'});
 const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creative task',mod_domain_breadth:'Domain breadth',mod_design:'Study design',mod_collaboration_family4:'Collaboration type',mod_rater_type:'Rater type'};
 const ROOT=D0;
+const versions=supplement?ROOT.versions:['main'];
+const modules=[
+ ['Person & task',['knowledge','experience','brief','task_context']],
+ ['Human–AI collaboration',['collab','init','redirect','phase','entry']],
+ ['Creativity assessment',['source2','method3','facet']]
+];
+// This contrast is separate from the 49-test correction family.
+function taskContext(){
+ const term=id=>contextData.rows.find(x=>x.model==='primary'&&x.term===id);
+ const group=(id,label)=>{
+  const x=term(id);
+  return {label,g:x.estimate,lo:x.lower,hi:x.upper,p:x.p,articles:x.reports,k:x.effects};
+ };
+ const c=term('applied_minus_T');
+ return {id:'task_context',title:'Task context',type:'categorical',articles:c.reports,k:c.effects,
+  F:c.Ftest,df1:1,df2:c.df,p:c.pjoint,
+  groups:[group('T','Standardized or adapted creativity test'),group('applied','Domain or practice task')],
+  difference:c.estimate,lo:c.lower,hi:c.upper,note:'Practice tasks include coursework, design briefs and workplace tasks.'};
+}
 const versionNames=Object.fromEntries(ROOT.history.map(h=>[h.id,h.id==='v36'?'v36 · '+h.reports+' papers':h.snapshot]));
 let D,ref;
 
@@ -402,43 +430,55 @@ function legacyModerators(){
  out('mods',`<p class="caption">${support}</p>${test?`<p class="note">${test}</p>`:''}${levels.length?modTable(levels):empty(i===0?'Fewer than two levels meet the five-paper minimum.':'Subgroup estimates are available for Human–AI vs Human.')}`);
 }
 function moderators(){
- const {v,s,i,m}=state,choice=$('factor'),dm=directModel(m),isArchive=false;
+ const {v,i}=state,choice=$('factor');
  $('mod-summary').innerHTML='';
- $('mod-tools').hidden=false;
- if(isArchive){
-  if(choice.dataset.mode!=='archive'){choice.innerHTML=keyed(factors);choice.dataset.mode='archive'}
-  legacyModerators();return;
- }
+ $('mod-tools').hidden=i!==0;
  if(i!==0){
   $('mod-intro').textContent=label[i];
-  $('mod-tools').hidden=true;
   out('mods','<p class="mod-scope">Moderator analyses cover human–AI vs human. <button class="link" data-primary>View analysis →</button></p>');
   return;
  }
- const lookup='all';
- const tests=D.moderation[lookup].filter(x=>x.id!=='cat_ai_model_family');
- const supported=tests.filter(x=>x.p!=null);
- const first=supported[0];
- if(choice.dataset.mode!==v+lookup){
+ const family=D.moderation.all;
+ const byId=new Map(family.map(x=>[x.id,x]));
+ const groups=supplement
+  ?[['Categorical','categorical'],['Continuous','continuous']].map(([name,type])=>[name,family.filter(r=>r.type===type)])
+  :modules.map(([name,ids])=>[name,ids.map(id=>id==='task_context'?taskContext():byId.get(id))]);
+ const tests=groups.flatMap(([,rows])=>rows);
+ if(choice.dataset.mode!==v){
   const before=choice.value;
-  choice.innerHTML=[['Categorical',tests.filter(x=>x.type==='categorical')],['Continuous',tests.filter(x=>x.type==='continuous')]].map(([title,x])=>`<optgroup label="${title}">${x.map(a=>`<option value="${esc(a.id)}">${esc(a.title)}${a.p===null?' · unavailable':''}</option>`).join('')}</optgroup>`).join('');
-  choice.value=tests.some(t=>t.id===before&&t.p!=null)?before:first.id;
-  choice.dataset.mode=v+lookup;
+  choice.innerHTML=groups.map(([title,rows])=>`<optgroup label="${esc(title)}">${rows.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
+  const requested=choice.dataset.mode?before:new URLSearchParams(location.search).get('factor');
+  choice.value=tests.find(t=>t.id===requested)?.id||tests[0].id;
+  choice.dataset.mode=v;
  }
- const r=tests.find(q=>q.id===choice.value)||first;
+ const r=tests.find(q=>q.id===choice.value)||tests[0];
  const tLabel=r.id.startsWith('by_')?'Interaction':r.type==='categorical'?'Between groups':'Slope';
- $('mod-intro').textContent=label[i];
- $('mod-intro').textContent=label[i]+' · Exploratory · Multilevel CR2 · BH correction across '+tests.length+' tests. None passed the 5% threshold after correction.';
+ const separate=r.id==='task_context';
+ const count=family.length;
+ const correction=family.every(x=>x.bh>=.05)?'No test met the 5% FDR threshold.':'';
+ const intro=supplement?'Exploratory · Multilevel CR2':'Theory-guided selection · Exploratory · Unadjusted <i>p</i> values';
+ out('mod-intro',`${label[i]} · ${intro}`);
  const gcell=(z,lo,hi)=>show({estimate:z,lower:lo,upper:hi});
- const test=r.p===null?'<p class="caption">Insufficient coverage</p>':`<div class="mod-test">
+ const test=`<div class="mod-test">
  <div><small>${tLabel}</small><strong>F(${r.df1}, ${fmt(r.df2)}) = ${fmt(r.F)}</strong></div>
- <div><small><i>p</i> / BH-adjusted <i>p</i></small><strong data-mod-p>${pv(r.p)} / ${pv(r.bh)}</strong></div>
+ <div><small><i>p</i>${supplement?' / BH-adjusted <i>p</i>':''}</small><strong data-mod-p>${pv(r.p)}${supplement?' / '+pv(r.bh):''}</strong></div>
  <div><small>Evidence</small><strong>${r.articles} papers · ${r.k} effects</strong></div></div>`;
- const tab=r.groups.length?table([r.type==='continuous'?'Coefficient':'Level',r.type==='continuous'?'Estimate [95% CI]':'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>','<i>p</i>','Papers / effects'],r.groups.map(g=>[esc(g.label),gcell(g.g,g.lo,g.hi),pv(g.p),g.articles+' / '+g.k])):'';
- const delta=(r.type==='categorical'&&r.contrast!=null)?`<p class="note">First minus second · Δg ${gcell(r.contrast,r.lo,r.hi)}</p>`:'';
- out('mods',test+`<p class="caption">${esc(r.note)}</p>`+tab+delta);
- out('mod-summary','<details id="all-tests"><summary>All moderators · '+supported.length+' tests</summary>'+
- table(['Moderator','Papers','Effects','<i>p</i>','BH <i>p</i>'],tests.map(x=>[`<button class="link" data-pick="${x.id}">${esc(x.title)}</button>`,x.articles??'—',x.k??'—',pv(x.p),pv(x.bh)]),tests.indexOf(r))+'</details>');
+ const tab=table([r.type==='continuous'?'Coefficient':'Level',r.type==='continuous'?'Estimate [95% CI]':'<span class="es-unit">Hedges’ <i>g</i></span> <span class="es-confidence">[95% CI]</span>','<i>p</i>','Papers / effects'],r.groups.map(g=>[esc(g.label),gcell(g.g,g.lo,g.hi),pv(g.p),g.articles+' / '+g.k]));
+ const delta=separate?`<p class="note">Practice task minus test · Δ<i>g</i> ${gcell(r.difference,r.lo,r.hi)}</p>`:'';
+ const foot=supplement
+  ?`Benjamini–Hochberg correction across ${count} tests. ${correction} <a href="./?factor=task_context#moderator">Separate task context test</a>`
+  :separate
+   ?`Tested separately from the ${count} moderators. <a href="./task_context.json" download>Task context data</a>`
+   :`${correction} <a href="./supplement.html?factor=${encodeURIComponent(r.id)}#moderator">Full results and correction for ${count} tests</a>`;
+ out('mods',test+(r.note?`<p class="caption">${esc(r.note)}</p>`:'')+tab+delta+`<p class="note" id="mod-note">${foot}</p>`);
+ const headings=['Moderator','Papers','Effects','<i>p</i>'];
+ if(supplement)headings.push('BH <i>p</i>');
+ const rows=tests.map(x=>{
+  const row=[`<button class="link" data-pick="${esc(x.id)}">${esc(x.title)}</button>`,x.articles,x.k,pv(x.p)];
+  if(supplement)row.push(pv(x.bh));
+  return row;
+ });
+ out('mod-summary',`<details id="all-tests"${supplement?' open':''}><summary>${supplement?'All':'Selected'} moderators · ${tests.length} tests</summary>`+table(headings,rows,tests.indexOf(r))+'</details>');
  $('all-tests').querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{choice.value=el.dataset.pick;moderators();$('moderator').scrollIntoView({block:'start'});choice.focus({preventScroll:true})});
 }
 function switchSnapshot(v){
@@ -487,10 +527,15 @@ function reportDetail(a,across=false){
 }
 function render(event){
  const v=$('version').value,s='all',m=$('model').value,i=+$('edge').value;
- if(v==='v36'||v==='v35'||ROOT.archive_versions.includes(v)){
+ if(supplement&&(v==='v36'||v==='v35'||ROOT.archive_versions.includes(v))){
   const query=new URLSearchParams({snapshot:v,model:m,edge:i});
   $('version').value=ROOT.versions[0];
   location.assign((v==='v36'?'./v36/?':v==='v35'?'./previous/?':'./archive/?')+query);return;
+ }
+ if(supplement&&event?.target?.id==='version'){
+  const url=new URL(location.href);
+  url.searchParams.set('snapshot',v);
+  history.replaceState(null,'',url);
  }
  if(!state||v!==state.v)switchSnapshot(v);
  const pooled=D.edges.map((_,j)=>summary(v,s,j,m));
@@ -500,8 +545,9 @@ function render(event){
  overview();evidenceOverview();network();forest();funnel();moderators();references();
 }
 out('model',keyed(models));out('edge',options(label));out('forest-edge',options(label));out('funnel-edge',options(label));out('factor',keyed(factors));
-out('version',ROOT.versions.map(v=>`<option value="${v}">${esc(versionNames[v])}</option>`).join(''));
-$('version').value=ROOT.versions[0];
+out('version',versions.map(v=>`<option value="${v}">${esc(versionNames[v])}</option>`).join(''));
+const requestedSnapshot=new URLSearchParams(location.search).get('snapshot');
+$('version').value=supplement&&requestedSnapshot==='boundary'?'boundary':'main';
 for(const id of ['version','model','edge'])$(id).onchange=render;
 $('sort').onchange=forest;
 $('forest-edge').onchange=forest;
@@ -516,7 +562,8 @@ $('edit').onclick=()=>{
  if(open&&$('filters').getBoundingClientRect().top>innerHeight/2)$('filters').scrollIntoView({block:'start'});
 };
 $('reset').onclick=()=>{evidenceScope='all';
- for(const [id,value] of Object.entries({bibsort:'author',version:ROOT.versions[0],model:'network',edge:'0',scope:'all',sort:'g',factor:'P',query:''}))$(id).value=value;
+ if(location.search)history.replaceState(null,'',location.pathname+location.hash);
+ for(const [id,value] of Object.entries({bibsort:'author',version:ROOT.versions[0],model:'network',edge:'0',scope:'all',sort:'g',factor:supplement?'P':modules[0][1][0],query:''}))$(id).value=value;
  render();
 };
 $('close').onclick=()=>$('detail').close();

@@ -8,8 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "b7ed6e99ef7341fdb04d12eabb14753d17f8fbf9bec7a2f3410de9d43274aa4d",
-    "app.js": "ea74bd38401b9a000e72c1cf48990502433aadec3638ef36d7b03bf0ef595d2e",
+    "index.html": "bc8fecb9a93686dde8dc734cd2c34ab3e8ab46805888935544f0f9e4d59a2710",
+    "app.js": "11a0c54fb49a9232ba517dc85d28398460b07b2797b773469395c1f211f29d59",
     "styles.css": "61e98d483c235c38606ddada1c8f32c158b049865687ab7c3af03b480366da43",
     "data.json": "900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
@@ -23,7 +23,8 @@ ASSETS = {
     "v36/index.html": "f4814da5e971d3cd06f2401766f8085c83eb5d6ce6b72622d9c38dbffdee279f",
     "v36/app.js": "321741735fdf1774cde75240f36c20cbb108f6e197bc80476269fe341f5d0ec6",
     "v36/styles.css": "1ea54171a2ecc25b5278c34233ea99e2c97bcf7c0f7910dd1549a0db528c031f",
-    "v36/data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9"
+    "v36/data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9",
+    "task_context.json": "edb8a701f42d52f690300e032ae1a96f99361777feab2abd57249af6c0a31f89"
 }
 INVENTORY = set(ASSETS) | {
     ".gitignore", ".gitattributes", "tools/build.py", "README.md",
@@ -253,6 +254,37 @@ def validate_release(payload):
             "Sensitivity data do not nest the primary data.")
 
 
+def supplement_page(main):
+    page = main.decode('utf8').replace('<body>', '<body data-view="supplement">')
+    page = page.replace('Living network meta-analysis · Research synthesis', 'Supplementary analyses')
+    start, end = page.index('<p class="subtitle">'), page.index('<p role="status"')
+    intro = '''<p class="subtitle">Supplementary analyses</p>
+<p class="intro"><a href="./">Main analysis</a> · <a href="./data.json" download>Download full data</a> · <a href="./task_context.json" download>Task context data</a></p>
+'''
+    page = page[:start]+intro+page[end:]
+    page = page.replace('href="./supplement.html" id="supplement-link">Data and supplementary analyses',
+                        'href="./">Return to main analysis')
+    return page.encode('utf8')
+
+
+def validate_context(context, snapshot):
+    require(context['version']==snapshot['version'] and len(context['rows'])==3,
+            'Task context snapshot mismatch.')
+    rows = {x['term']:x for x in context['rows'] if x['model']=='primary'}
+    t, a, c = (rows[k] for k in ('T','applied','applied_minus_T'))
+    require([(x['reports'],x['clusters'],x['sets'],x['effects']) for x in (t,a,c)]==
+            [(30,30,34,134),(91,91,103,254),(118,118,137,388)],
+            'Task context denominators changed.')
+    require(all(x['lower']<x['estimate']<x['upper'] and 0<=x['p']<=1 and x['df']>0 and x['se']>0
+                for x in (t,a,c)) and abs(a['estimate']-t['estimate']-c['estimate'])<1e-10 and
+            abs((c['estimate']/c['se'])**2-c['Ftest'])<1e-9 and abs(c['p']-c['pjoint'])<1e-10,
+            'Task context contrast mismatch.')
+    selection=set('knowledge experience brief collab init redirect phase entry source2 method3 facet'.split())
+    all_tests={r['id'] for r in snapshot['variants']['main']['moderation']['all']}
+    require(len(selection)==11 and selection<=all_tests and 'task_context' not in all_tests,
+            'Selected tests must remain distinct from the separate task context analysis.')
+
+
 def main():
     arg = argparse.ArgumentParser()
     arg.add_argument("--out", required=True, choices=["_site"])
@@ -267,7 +299,13 @@ def main():
     require(ASSETS["previous/data.json"].encode() in contents["previous/app.js"], "Previous archive mismatch.")
     validate_current(json.loads(contents["v36/data.json"]))
     require(ASSETS["v36/data.json"].encode() in contents["v36/app.js"], "v36 archive mismatch.")
-    validate_release(json.loads(contents["data.json"]))
+    snapshot=json.loads(contents["data.json"])
+    validate_release(snapshot)
+    validate_context(json.loads(contents["task_context.json"]),snapshot)
+    require(ASSETS['task_context.json'].encode() in contents['app.js'], 'Task context not linked.')
+    require(ASSETS['app.js'][:14].encode() in contents['index.html'], 'Stale script reference.')
+    contents['supplement.html']=supplement_page(contents['index.html'])
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='2a6bcce1c124121644a69de07d5a902be3507ce2d52d73d65ed480bc5371b8ee', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

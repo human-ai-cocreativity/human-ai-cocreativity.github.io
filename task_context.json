@@ -1,0 +1,53 @@
+{
+  "version": "nhb181-strict-20261231-v1",
+  "rows": [
+    {
+      "model": "primary",
+      "term": "T",
+      "reports": 30,
+      "clusters": 30,
+      "sets": 34,
+      "effects": 134,
+      "estimate": 0.377172041716439,
+      "lower": 0.110097468439437,
+      "upper": 0.644246614993441,
+      "se": 0.128924509162805,
+      "df": 22.432394001011,
+      "p": 0.0077316661447947,
+      "Ftest": null,
+      "pjoint": null
+    },
+    {
+      "model": "primary",
+      "term": "applied",
+      "reports": 91,
+      "clusters": 91,
+      "sets": 103,
+      "effects": 254,
+      "estimate": 0.668315341396714,
+      "lower": 0.445634633893057,
+      "upper": 0.890996048900372,
+      "se": 0.111958341201391,
+      "df": 82.9982408652836,
+      "p": 5.66683725871505e-08,
+      "Ftest": null,
+      "pjoint": null
+    },
+    {
+      "model": "primary",
+      "term": "applied_minus_T",
+      "reports": 118,
+      "clusters": 118,
+      "sets": 137,
+      "effects": 388,
+      "estimate": 0.291143299680276,
+      "lower": -0.0549612325716903,
+      "upper": 0.637247831932241,
+      "se": 0.164459544329447,
+      "df": 17.5833111534136,
+      "p": 0.0940124692783693,
+      "Ftest": 3.13397432593092,
+      "pjoint": 0.0940124692783693
+    }
+  ]
+}

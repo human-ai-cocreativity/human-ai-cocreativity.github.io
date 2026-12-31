@@ -10,7 +10,11 @@ The network uses all 849 observed comparisons. Each of the 27 complete three-arm
 
 On average, human–AI collaboration outperformed humans alone. Both the direct and network intervals comparing collaboration with AI alone include zero. Effect sizes vary substantially across tasks. The separate sensitivity view adds 15 borderline outcomes for a total of 183 papers, 864 comparisons and 837 nonredundant contrasts.
 
-The moderator panel reports exploratory multilevel analyses of human–AI versus human, independently of the pooled model selector. It shows nominal and Benjamini–Hochberg adjusted test probabilities across 49 moderators. None met a 5% false discovery rate threshold. The individual level tests compare each estimate with zero.
+The main dashboard focuses on two models (full network and multilevel direct comparisons) and 12 theory-guided, exploratory moderators of human–AI versus human performance. It displays unadjusted p values. The moderator tests use multilevel CR2 inference regardless of the pooled model selection. Level-specific p values compare each estimate with zero.
+
+Eleven of the displayed moderators come from the original set of 49 tests. The [supplementary dashboard](https://human-ai-cocreativity.github.io/supplement.html#moderator) provides all 49 nominal and Benjamini–Hochberg adjusted test probabilities. None met the 5% false discovery rate threshold. The [task context contrast](https://human-ai-cocreativity.github.io/?factor=task_context#moderator) was tested separately and does not belong to that correction family. Its [source statistics](task_context.json) are the three primary rows of the locked task context analysis. Applied tasks include coursework, design briefs and workplace tasks. Some papers contribute to both levels.
+
+The supplement retains the [183-paper sensitivity analysis](https://human-ai-cocreativity.github.io/supplement.html?snapshot=boundary), all five models, historical snapshots and downloads. The complete analysis data and all archived data files are unchanged.
 
 ## Data and scope
 
@@ -31,6 +35,6 @@ node --check _site/archive/app.js
 python3 -m http.server --directory _site 8080 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8080/ in a browser. The build checks the allowed files, asset hashes, report and contrast counts, network estimates, rankings, direct models and moderator coverage. Only the sixteen static assets under `_site` are served.
+Open http://127.0.0.1:8080/ in a browser. The build checks the allowed files, asset hashes, report and contrast counts, network estimates, rankings, direct models and moderator coverage. Only the eighteen static assets under `_site` are served.
 
 Pushes and monthly checks validate the frozen data. They do not run literature searches or publish changes. To publish a reviewed commit, run the Pages workflow manually on main with its full commit SHA in `approved_sha`.
