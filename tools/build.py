@@ -8,18 +8,22 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "7267a8fc74444299c2a82cece06a908a91527b5644546106719020ee3d43fa06",
-    "styles.css": "1ea54171a2ecc25b5278c34233ea99e2c97bcf7c0f7910dd1549a0db528c031f",
-    "app.js": "8efb00df10fa796abe2a4a9a9bff00c1c842d4bed2effba15d5ef578b9d24af4",
-    "data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9",
+    "index.html": "b7ed6e99ef7341fdb04d12eabb14753d17f8fbf9bec7a2f3410de9d43274aa4d",
+    "app.js": "ea74bd38401b9a000e72c1cf48990502433aadec3638ef36d7b03bf0ef595d2e",
+    "styles.css": "61e98d483c235c38606ddada1c8f32c158b049865687ab7c3af03b480366da43",
+    "data.json": "900f7edd9e9284528740d5fdf18eb9125783c60808e2b4d1f82dec32b9222606",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
-    "archive/styles.css": "a5ba3b3996104a163ea226c2e69fe89e0a09cfebc48e243440fc27ff9ce7e5c9",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
+    "archive/styles.css": "a5ba3b3996104a163ea226c2e69fe89e0a09cfebc48e243440fc27ff9ce7e5c9",
     "archive/data.json": "43dd9511540289440b1b8a51be112875aa79358c6da51f5d26aeec96a2f50dd7",
     "previous/index.html": "483d7d12b78494d896f7774c22e3b9a725e6a6b97914a5720120edf28c0c9260",
-    "previous/styles.css": "6670bbe9b485acdc8703848031ba80c1082dd02a25084a6d593b1bb323d3686b",
     "previous/app.js": "6009aebce637dd1e9af8ba85005ceda98a32997864b9900dec6f526f15d10da8",
-    "previous/data.json": "933ea9b06f6e2c82fe7d3eb76a8c0325957d9740b415dc351080fde37d090dd3"
+    "previous/styles.css": "6670bbe9b485acdc8703848031ba80c1082dd02a25084a6d593b1bb323d3686b",
+    "previous/data.json": "933ea9b06f6e2c82fe7d3eb76a8c0325957d9740b415dc351080fde37d090dd3",
+    "v36/index.html": "f4814da5e971d3cd06f2401766f8085c83eb5d6ce6b72622d9c38dbffdee279f",
+    "v36/app.js": "321741735fdf1774cde75240f36c20cbb108f6e197bc80476269fe341f5d0ec6",
+    "v36/styles.css": "1ea54171a2ecc25b5278c34233ea99e2c97bcf7c0f7910dd1549a0db528c031f",
+    "v36/data.json": "adbbec3fc4b0f29a275490136f7d511cf056864dc8fd0715f67d9d9d609902d9"
 }
 INVENTORY = set(ASSETS) | {
     ".gitignore", ".gitattributes", "tools/build.py", "README.md",
@@ -42,7 +46,7 @@ def inspect_tree():
                     "Linked paths are not allowed.")
             rel = item.relative_to(ROOT).as_posix()
             if name in dirs:
-                require(rel in {".github", ".github/workflows", "tools", "archive", "previous"}, "Unexpected folder.")
+                require(rel in {".github", ".github/workflows", "tools", "archive", "previous", "v36"}, "Unexpected folder.")
             else:
                 require(item.is_file() and rel in INVENTORY, "Unexpected file.")
                 files.add(rel)
@@ -82,10 +86,10 @@ def validate_archive(d):
     require((core["reports"],core["direct_effects"],core["network_effects"]) == (126,533,516),
             "Unexpected default snapshot.")
 
-def validate_covariance(d):
+def validate_covariance(d, version="v36"):
     import math
     from collections import defaultdict
-    fit = d["cases"]["v36"]
+    fit = d["cases"][version]
     groups = defaultdict(list)
     records = {x["effect"]:x for x in d["pool"]}
     order = {k:i for i,k in enumerate(records)}
@@ -102,7 +106,7 @@ def validate_covariance(d):
                 close(value(k,k),x["net_v"]), "Network effect mismatch.")
         groups[x["group"]].append(k)
     multi = [g for g in groups.values() if len(g)>1]
-    require(len(multi)==21 and all(len(g)==3 for g in multi), "Unexpected three-arm structure.")
+    require(len(multi)==(21 if version=="v36" else 27) and all(len(g)==3 for g in multi), "Unexpected three-arm structure.")
     for g in multi:
         by_edge={records[k]["edge"]:k for k in g}
         a,b,c=[by_edge[edge] for edge in d["edges"]]
@@ -113,6 +117,14 @@ def validate_covariance(d):
                 "Three-arm g mismatch.")
         require(all(close(value(c,j),value(a,j)-value(b,j)) for j in records),
                 "Covariance is inconsistent with the contrast equations.")
+    if version != "v36":
+        rank = {"main":822, "boundary":837}[version]
+        z=fit["all"]
+        require(z["network_effects"]-len(multi)==rank==z["nonredundant"] and
+                z["three_arm_outcomes"]==len(multi) and z["Qdf"]==rank-2, "Rank mismatch.")
+        require(all(sum(records[e]["basis"] for e in g)==min(2,len(g)) for g in groups.values()),
+                "Contrast selection changed.")
+        return
     for s,rank in (("all",468),("three",43)):
         z=fit[s]
         require(z["network_effects"]-len(multi)==rank==z["nonredundant"] and
@@ -167,6 +179,80 @@ def validate_current(d):
                 "Check moderator coverage.")
 
 
+def validate_release(payload):
+    import math
+    require(set(payload) == {"version","date","variants","versions","history","archive_versions"}
+            and payload["version"] == "nhb181-strict-20261231-v1"
+            and payload["date"] == "2026-12-31", "Unknown research snapshot.")
+    require(payload["versions"] == ["main","boundary","v36","v35","126","125","121","119","118","115","103"]
+            and [r["id"] for r in payload["history"]] == ["main","boundary"]+payload["versions"][2:][::-1]
+            and payload["archive_versions"] == payload["versions"][4:][::-1]
+            and set(payload["variants"]) == {"main","boundary"}, "Invalid navigation.")
+    definitions = {
+        "main": (181,178,222,849,822,4678,[(139,139,165,468),(51,48,65,354),(8,8,8,27)]),
+        "boundary": (183,180,224,864,837,4770,[(139,139,165,479),(52,49,66,357),(9,9,9,28)])
+    }
+    for version, d in payload["variants"].items():
+        papers,clusters,sets,observed,basis,nonzero,counts = definitions[version]
+        require(set(d)=={"cases","refs","pool","annotations","edges","packages","evidence","moderation","sampling_covariance"}
+                and d["edges"] == ["Human-AI vs Human","AI-only vs Human","Human-AI vs AI-only"]
+                and set(d["cases"])==set(d["evidence"])=={version}, "Wrong release schema.")
+        case = d["cases"][version]
+        z, rows = case["all"], d["pool"]
+        def counts_of(a):
+            return (len({r["id"] for r in a}),len({r["cluster"] for r in a}),len({r["key"] for r in a}),len(a))
+        require(counts_of(rows)==(papers,clusters,sets,observed) and len(d["sampling_covariance"])==nonzero
+                and case["raw"]==list(range(observed)) and z["reports"]==papers and z["clusters"]==clusters
+                and z["network_effects"]==z["direct_effects"]==observed and z["nonredundant"]==basis
+                and z["three_arm_outcomes"]==27 and sum(x["three"] for x in rows)==81 and sum(x["basis"] for x in rows)==basis
+                and all(x["v"]>0 and math.isfinite(x["g"]) for x in rows), "Unexpected numbers or effect values.")
+        require(len({r["effect"] for r in rows})==observed==len(d["annotations"]) and
+                all(d["annotations"][r["effect"]]["outcome"] and d["annotations"][r["effect"]]["locator"] for r in rows),
+                "Effect annotation missing.")
+        validate_covariance(d, version)
+        bib={r["report_id"]:r for r in d["refs"]}
+        require(len(bib)==papers==len(d["refs"])==len(d["evidence"][version])
+                and set(bib)=={x["id"] for x in rows}=={r["report_id"] for r in d["evidence"][version]}
+                and {k for k,r in bib.items() if not r["doi"] and not r.get("source_url")}=={"R042","R162"}
+                and all(r["citation"] and r["label"] and isinstance(r["year"],int) for r in bib.values()),
+                "Bibliography mismatch.")
+        for r in d["evidence"][version]:
+            require(r["model"] and r["year"]==bib[r["report_id"]]["year"]
+                    and set(r["byEdge"])=={x["edge"] for x in rows if x["id"]==r["report_id"]},
+                    "Evidence metadata mismatch.")
+        require({r["node"] for r in z["nodes"]}=={"Human-AI","AI-only","Human"}
+                and abs(sum(r["rank_score"] for r in z["nodes"])-1.5)<1e-9, "Ranking error.")
+        for r in z["nodes"]:
+            a=[x for x in rows if r["node"] in x["edge"].split(" vs ")]
+            require(r["k_articles"]==counts_of(a)[0] and r["k_effects"]==len(a),"Node counts changed.")
+        require(len(case["fits"])==12==len(d["packages"]["models"]) and
+                [a["comparison"] for a in z["network"]]==d["edges"],"Unexpected models.")
+        a,b,c=[r["estimate"] for r in z["network"]]
+        require(abs(a-b-c)<1e-9,"Network contrast error.")
+        for i,edge in enumerate(d["edges"]):
+            s=[r for r in rows if r["edge"]==edge]
+            require(counts_of(s)==counts[i],"Direct comparison changed.")
+            for model in ("three_level","two_level","fixed","unweighted"):
+                r=d["packages"]["models"][case["fits"][f"all|{i}|{model}"]["models"]][0]
+                require((r["k"],r["n"])==(counts[i][0],len(s)),"Direct denominator mismatch.")
+                for q in (r,z["network"][i]):
+                    require(q["lower"] < q["estimate"] < q["upper"] and 0<=q["p"]<=1 and q["df"]>0 and q["se"]>0,
+                            "Invalid estimate.")
+        tests=d["moderation"]["all"]
+        require(len(tests)==len({t["id"] for t in tests})==49 and sum(t["p"]<.05 for t in tests)==(8 if version=="main" else 7),
+                "Moderator coverage changed.")
+        adjusted=1
+        for i,t in enumerate(sorted(tests,key=lambda q:-q["p"])):
+            adjusted=min(adjusted,t["p"]*49/(49-i))
+            require(0<=t["p"]<=1 and abs(adjusted-t["bh"])<1e-10 and t["articles"]<=counts[0][0] and
+                    0<t["k"]<=counts[0][3] and t["groups"] and all(g["lo"]<g["g"]<g["hi"] for g in t["groups"]),
+                    "Moderator estimates or multiplicity correction changed.")
+    m,b=({x["effect"]:x for x in payload["variants"][v]["pool"]} for v in ["main","boundary"])
+    require(m.keys()<b.keys() and len(b.keys()-m.keys())==15 and
+            all(all(m[e][key]==b[e][key] for key in ("id","edge","g","v","net_g","net_v")) for e in m),
+            "Sensitivity data do not nest the primary data.")
+
+
 def main():
     arg = argparse.ArgumentParser()
     arg.add_argument("--out", required=True, choices=["_site"])
@@ -179,18 +265,22 @@ def main():
     validate_archive(json.loads(contents["archive/data.json"]))
     require(ASSETS["archive/data.json"].encode() in contents["archive/app.js"], "Archive mismatch.")
     require(ASSETS["previous/data.json"].encode() in contents["previous/app.js"], "Previous archive mismatch.")
-    validate_current(json.loads(contents["data.json"]))
+    validate_current(json.loads(contents["v36/data.json"]))
+    require(ASSETS["v36/data.json"].encode() in contents["v36/app.js"], "v36 archive mismatch.")
+    validate_release(json.loads(contents["data.json"]))
+    require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
         stage = Path(folder)/"artifact"
         stage.mkdir()
         (stage/"archive").mkdir()
         (stage/"previous").mkdir()
+        (stage/"v36").mkdir()
         for filename,data in contents.items():
             (stage/filename).write_bytes(data)
         require(not target.exists(), "Output already exists.")
         stage.rename(target)
-    print("Verified 105 papers, 489 direct and network effects, 468 nonredundant contrasts, moderator tests and the separate public archive.")
+    print("Verified 181 papers and 849 comparisons (822 nonredundant), 183-paper sensitivity analysis, covariances, moderators and nine archived snapshots.")
 
 if __name__ == "__main__":
     main()

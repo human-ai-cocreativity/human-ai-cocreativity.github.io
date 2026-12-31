@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Creativity &amp; AI · Living network meta-analysis · Research synthesis</title>
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?release=36.fig3.named2.compact5">
+</head>
+<body>
+<a class="skip" href="#evidence">Skip to evidence</a>
+<header id="home">
+<h1>Creativity &amp; AI</h1>
+<p class="subtitle">A living network meta‑analysis of creative performance</p>
+<p class="intro">We compare creative work by people alone, AI alone and people working with AI. The studies assess originality, usefulness and overall creativity, along with the number and variety of ideas generated.</p>
+
+
+<svg class="emblem" viewBox="0 0 270 155" aria-hidden="true">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 95Q19 80 26 58T64 36Q86 17 109 40L134 67L167 39Q198 16 221 43Q254 58 241 91Q233 119 192 119L74 120Q37 121 28 95Z" fill="#ebf5f8"/>
+<path d="M93 125H177M105 135H165" stroke="#7fb2c7" stroke-width="3"/>
+<g transform="translate(72 77) rotate(-39)">
+<path d="M-16 -26V-51Q0 -58 16 -51V-26" fill="#127c88"/>
+<path d="M-15 -25L-24 6L0 48L24 6L15 -25Z" fill="#18a2ac" stroke="#0a8995" stroke-width="2"/>
+<path d="M0 46V8M-18 -22H18" stroke="#fff5d8" stroke-width="4"/><circle cy="3" r="6" fill="#fff5d8"/>
+</g>
+<g transform="translate(199 73)" stroke="#064874" stroke-width="5">
+<path d="M-20 -40V40M0 -40V40M20 -40V40M-40 -20H40M-40 0H40M-40 20H40"/>
+<rect x="-32" y="-32" width="64" height="64" rx="9" fill="#064874"/>
+<rect x="-22" y="-22" width="44" height="44" rx="5" fill="none" stroke="#fff1d1" stroke-width="2.7"/>
+<path d="M-13 9L-6 -9L1 9M-10 2H-2M10 -9V9" stroke="#fff1d1" stroke-width="4" fill="none"/>
+</g>
+<path d="M102 115Q115 94 132 106T165 110" fill="none" stroke="#127c88" stroke-width="3"/>
+<path d="M133 31Q133 59 155 61Q133 65 133 89Q129 64 111 61Q130 57 133 31Z" fill="#f7c569" stroke="#db9324" stroke-width="1.5"/>
+<path d="M111 26V42M103 34H119M154 13V29M146 21H162" stroke="#0d8f9b" stroke-width="3"/>
+</g></svg>
+<p role="status" id="loading">Loading the research snapshot…</p>
+<noscript>This dashboard requires JavaScript.</noscript>
+<div id="totals" class="stats"></div>
+<div class="meta-line"><p class="date"><a href="../">Return to current analysis</a> · Archived  <time id="snapshot-date" datetime="2026-12-27">27 December 2026</time></p></div>
+<nav hidden aria-label="Sections"><a href="#evidence">Evidence</a><a href="#pooled"><span class="wide-name">Pooled results</span><span class="short-name">Results</span></a><a href="#network">Network</a><a href="#forest">Forest</a><a href="#moderator">Moderators</a><a href="#bias">Funnel</a><a href="#studies">Papers</a><a href="#contact">Contact</a></nav>
+</header>
+<main hidden>
+<div id="filters">
+<div class="compact"><span id="context"></span><button id="edit" aria-expanded="false" aria-controls="selectors">Filters</button></div>
+<div id="selectors">
+<label>Snapshot<select id="version" aria-label="Snapshot"></select></label>
+<label>Model<select id="model"></select></label>
+<label>Default comparison<select id="edge"></select></label>
+</div>
+</div>
+<section id="evidence" aria-labelledby="evidence-heading"></section>
+<section id="pooled">
+<h2>Pooled results</h2>
+<div id="results"></div><p class="caption" id="selection" aria-live="polite"></p>
+<div class="actions"><button id="reset">Reset filters</button></div>
+</section>
+<section id="network">
+<h2>Network meta-analysis</h2>
+<div class="twocol"><div id="diagram"></div><div id="ranks"></div></div>
+<div id="league"></div>
+
+</section>
+<section id="forest"><h2>Forest plot</h2><div class="actions plot-select"><label>Comparison
+<select id="forest-edge" aria-label="Forest plot comparison" aria-controls="forest-frame estimate"></select></label></div>
+<div id="estimate" aria-live="polite"></div>
+<div class="actions"><label>Sort by <select id="sort"><option value="g">Effect size</option><option value="name">Paper</option><option value="v">Precision</option></select></label></div>
+<div id="forest-frame"><div id="axis"></div><div id="rows" tabindex="0" aria-label="Individual direct effects"></div><div id="diamond"></div></div>
+<p class="note">Larger squares indicate greater precision.</p>
+</section>
+<section id="moderator"><h2>Moderator analysis</h2>
+<p id="mod-intro" class="caption"></p><div class="actions" id="mod-tools"><label>Moderator <select id="factor"></select></label></div>
+<div id="mods" aria-live="polite"></div><div id="mod-summary"></div>
+</section>
+<section id="bias"><h2>Funnel plot</h2><div class="actions plot-select"><label>Comparison
+<select id="funnel-edge" aria-label="Funnel plot comparison" aria-controls="funnel"></select></label></div><div id="funnel"></div></section>
+<section id="studies"><h2>Papers</h2>
+<div class="actions"><input type="search" id="query" placeholder="Title, author, DOI or AI model" title="Search by title, author, DOI, AI model or paper ID" aria-label="Search papers"><select id="scope" aria-label="Paper comparison"></select><select id="bibsort" aria-label="Sort papers"><option value="author">Author</option><option value="year">Newest first</option><option value="oldest">Oldest first</option><option value="count">Most effects</option></select></div>
+<p class="caption" id="matches" role="status" aria-live="polite"></p><div id="refs" class="list" tabindex="0" aria-label="Matching papers"></div>
+
+</section>
+</main>
+<footer id="contact" aria-labelledby="contact-title">
+<h2 id="contact-title">Feedback</h2>
+<p>Send study suggestions or corrections to <a class="email" href="mailto:ligeng@sus.edu.cn">ligeng@sus.edu.cn</a>.</p>
+<a class="to-top" href="#home" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+</footer>
+<dialog id="detail" aria-labelledby="detail-title"><button id="close" aria-label="Close details">×</button><h2 id="detail-title"></h2><div id="detail-body"></div></dialog>
+<script src="./app.js?release=36.fig3.named2.compact5.mod25"></script>
+</body>
+</html>

@@ -1,33 +1,36 @@
 # AI and creativity
 
-[Open the living meta-analysis](https://human-ai-cocreativity.github.io/)
+[Open the living network meta-analysis](https://human-ai-cocreativity.github.io/)
 
-The analysis dated 27 December 2026 covers 105 papers, 489 direct effects and all 489 network comparisons. Three comparisons connect humans, AI and human–AI collaboration. Each network estimate uses the connected evidence. The counts alongside each contrast describe direct evidence.
+The 31 December 2026 update covers 181 papers, 178 clusters of related evidence and 222 comparison sets. The three conditions are human alone, AI alone and human–AI collaboration. This research update has not been peer reviewed.
 
-The research synthesis has not been peer reviewed. The 105-paper views display the 25 planned moderators. The supplementary model-family analysis remains in the data files. The evidence overview shows the AI tools used in each paper. Availability varies by comparison and subset. The archive retains the earlier 105-paper v35 analysis and seven earlier published snapshots and their sensitivity analyses. The archive and the current analysis have separate data files.
+## Reading the results
 
-## Network analysis in v36
+The network uses all 849 observed comparisons. Each of the 27 complete three-arm outcomes contributes three contrasts with a common pooled SD and Hedges correction. Two of those contrasts are nonredundant. The fit uses 822 nonredundant contrasts, with the covariance of shared arms and related outcomes retained. Estimation uses REML and cluster-robust CR2 inference. The full covariance representation was checked against the fitted model. Direct results use pairwise standardization. Counts next to estimates describe direct evidence. Some papers contribute to multiple comparisons.
 
-Each of 21 complete three-arm outcomes contributes three comparisons with a common pooled SD and Hedges correction. Their covariance leaves two nonredundant contrasts per outcome. The network therefore has 489 comparisons and 468 nonredundant contrasts. The direct analyses retain the pairwise effect sizes. REML and cluster-robust CR2 inference use the nonredundant representation of the full model. We verified the estimates by generalized least squares using the full covariance and the corresponding random effects.
+On average, human–AI collaboration outperformed humans alone. Both the direct and network intervals comparing collaboration with AI alone include zero. Effect sizes vary substantially across tasks. The separate sensitivity view adds 15 borderline outcomes for a total of 183 papers, 864 comparisons and 837 nonredundant contrasts.
 
-## Using the website
+The moderator panel reports exploratory multilevel analyses of human–AI versus human, independently of the pooled model selector. It shows nominal and Benjamini–Hochberg adjusted test probabilities across 49 moderators. None met a 5% false discovery rate threshold. The individual level tests compare each estimate with zero.
 
-The evidence overview shows publication years and AI tools. Point to a segment or tap it to see its share of papers. Select a segment to open the corresponding paper list. The legend pages list named tools and versions. The ring includes all papers in the selected comparison.
+## Data and scope
 
-The forest and funnel plots have separate comparison selectors. In Papers, search by author, title, DOI, model or paper ID. The button next to each citation opens the paper’s effect estimates.
+[Snapshot data](data.json) uses version `nhb181-strict-20261231-v1`. Select `variants.main` or `variants.boundary` before joining tables. Within each view, `pool` links to references by paper ID and annotations by effect ID. Network and direct sampling variances are distinct. The rows of `sampling_covariance` contain two effect IDs and the value of a nonzero upper-triangle entry, including diagonal variances. Mirror off-diagonal entries and fill omitted entries with zero.
 
-The current [data file](data.json) includes network estimates and sampling covariance. The `sampling_covariance` rows give two effect IDs and a value. They contain the nonzero upper triangle, including the diagonal. Mirror off-diagonal entries and set omitted entries to zero.
+The creator sample sizes and task units differ across studies. An unduplicated participant count and an independent experiment count are unavailable. For 764 comparisons the reported arm statistics allow reconstruction of the standardized difference. The other 85 comparisons use documented extractions or conversions. Publication years and AI generators describe the selected papers. Unverified model identities are shown separately. The forest and funnel comparison selectors work independently. The funnel uses the direct estimate as its centre.
+
+The [v36 archive](v36/), [v35 archive](previous/) and [earlier snapshots](archive/) retain their own data and analysis conventions.
 
 ## Verify a clean checkout
 
 ```sh
 python3 -B tools/build.py --out _site
 node --check _site/app.js
+node --check _site/v36/app.js
 node --check _site/previous/app.js
 node --check _site/archive/app.js
 python3 -m http.server --directory _site 8080 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8080/ in a browser. The build checks the allowed files, asset hashes, report and contrast counts, network estimates, rankings, direct models and moderator coverage. Only the twelve static assets under `_site` are served.
+Open http://127.0.0.1:8080/ in a browser. The build checks the allowed files, asset hashes, report and contrast counts, network estimates, rankings, direct models and moderator coverage. Only the sixteen static assets under `_site` are served.
 
 Pushes and monthly checks validate the frozen data. They do not run literature searches or publish changes. To publish a reviewed commit, run the Pages workflow manually on main with its full commit SHA in `approved_sha`.

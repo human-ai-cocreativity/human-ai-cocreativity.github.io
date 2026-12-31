@@ -1439,3 +1439,5 @@ main>#pooled{margin-top:var(--gap)}
  #moderator .mod-test>div:last-child{display:flex;gap:6px;grid-column:1/-1;justify-self:start;align-items:baseline}
 }
 #moderator :is(.mod-test small, th) i{font-style:italic;font-weight:400}
+
+#release-note{font-weight:600}#mods .mod-test strong{font-variant-numeric:tabular-nums}#mod-tools label,#factor{max-width:100%}#mod-summary .gridbox{overflow-x:auto}.mod-test>div{min-width:0}#release-note{overflow-wrap:anywhere}
