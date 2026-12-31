@@ -363,10 +363,10 @@ function network(){
   <desc>Circle area shows the number of papers. Line weight and numbers show direct comparison sets. Select a line to change the comparison.</desc>
   ${links.map(x=>x.svg).join('')}${dots}
  </svg>`);
- out('ranks','<h3>Network ranking</h3>'+table(['Condition','Papers','Rank','P-score'],nodes.map(r=>[
+ out('ranks','<h3>Network ranking</h3>'+table(['Condition','Papers','Effects','Rank','P-score'],nodes.map(r=>[
    `<span class="rank-name"><i aria-hidden="true" style="background:${r.color};border-color:${r.outline}"></i>${r.name}</span>`,
-   r.k_articles,r.rank,`<span class="score-value">${fmt(r.rank_score)}<span class="bar" aria-hidden="true"><i style="width:${r.rank_score*100}%"></i></span></span>`
- ])));
+   r.k_articles,r.k_effects,r.rank,`<span class="score-value">${fmt(r.rank_score)}<span class="bar" aria-hidden="true"><i style="width:${r.rank_score*100}%"></i></span></span>`
+ ]))+(supplement?'<p class="note">Each observed effect counts once for each of the two conditions it compares. Papers can also contribute to multiple conditions.</p>':''));
  if(!supplement){
   const pooled=m==='three_level';
   const view=pooled?'Pooled':'Network';

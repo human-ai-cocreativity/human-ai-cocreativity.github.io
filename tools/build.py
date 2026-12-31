@@ -8,9 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "704eae794e4c4dbf6e92e625d1423ed6aca8b38687e009bdec0fb4bc0052283d",
-    "app.js": "ec11d9ded83d018ebdb6df19ac94e6fbceaa638697384fff2d456ede3a917ff4",
-    "styles.css": "826ee735279f37f77b211efea5eb26410120c04df32d4cdf1ccba6a561f7cc08",
+    "index.html": "ef6d478a99ec694dede6e09e4b41f882b0e1262c5e46c60c3e78a17e1924d87b",
+    "app.js": "d49a930b697165332377c85fd45f7382db2ab5a1a7771834fbb2d708859b7c80",
+    "styles.css": "cc4b059cdf29a1f216c26dc930b057fed1bdf072ec6c633484a4bf61294f4d9e",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
@@ -242,7 +242,7 @@ def validate_release(payload):
                 and abs(sum(r["rank_score"] for r in z["nodes"])-1.5)<1e-9, "Ranking error.")
         for r in z["nodes"]:
             a=[x for x in rows if r["node"] in x["edge"].split(" vs ")]
-            require(r["k_articles"]==counts_of(a)[0] and r["k_effects"]==len(a),"Node counts changed.")
+            require(r["k_articles"]==counts_of(a)[0] and r["k_effects"]==len(a)==len({x["effect"] for x in a}),"Node counts changed.")
         require(len(case["fits"])==12==len(d["packages"]["models"]) and
                 [a["comparison"] for a in z["network"]]==d["edges"],"Unexpected models.")
         a,b,c=[r["estimate"] for r in z["network"]]
@@ -343,7 +343,7 @@ def main():
             and b'id="creator-method"' in contents['supplement.html']
             and b'Comparison<select id="edge">' in contents['supplement.html']
             and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='0fab77d702e7b25c0d707f65ea66b7e1c53bb7a1e52366c5764e4dbd006180d8', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='66e1e41b3d7c6a4b4624283b1b86576ea180ce2ebc3ad46532f94518439789b0', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
