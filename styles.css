@@ -1460,9 +1460,6 @@ main>#pooled{margin-top:var(--gap)}
 }
 @media(max-width:720px){
  body:not([data-view]) #home #totals{align-items:stretch}
- body:not([data-view]) #home #creator-link{flex-grow:1.32}
- body:not([data-view]) #creator-value{font-size:clamp(17px,5.4vw,23px);white-space:nowrap}
- body:not([data-view]) #creator-link span{text-wrap:balance}
 }
 
 @media(min-width:826px){

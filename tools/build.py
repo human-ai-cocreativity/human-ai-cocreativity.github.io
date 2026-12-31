@@ -8,9 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "cb99963e122d72d10996dc285de06cb6bcd87f66a9c02b9222152159dbfded6b",
-    "app.js": "d48056bcd28ba77dc3aea10985c3ab3c8475620f2b991cad9ca3e8d8028b6d8e",
-    "styles.css": "2cbf550c38289613e827f5772c01569615474c32ea9d1512f666b0cfffcdec9c",
+    "index.html": "704eae794e4c4dbf6e92e625d1423ed6aca8b38687e009bdec0fb4bc0052283d",
+    "app.js": "ec11d9ded83d018ebdb6df19ac94e6fbceaa638697384fff2d456ede3a917ff4",
+    "styles.css": "826ee735279f37f77b211efea5eb26410120c04df32d4cdf1ccba6a561f7cc08",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
     "archive/app.js": "a7553054234482c39c21cecd430f6285cdd2f21d1c6aa5e23ebc566c8852705a",
@@ -330,7 +330,10 @@ def main():
             and b'id="edge"' not in contents['index.html']
             and b'class="model-table"' in contents['app.js']
             and b'Default comparison' not in contents['index.html']
-            and b'id="creator-link"' in contents['app.js'] and b'creator_estimate' in contents['app.js'],
+            and b'id="creator-link"' not in contents['app.js']
+            and b"z.direct_effects,supplement?'direct effects':'effects'" in contents['app.js']
+            and b'if(supplement)totals.push([z.nonredundant' in contents['app.js']
+            and b'creator_estimate' in contents['app.js'],
             'Creator estimate or stylesheet not linked.')
     validate_context(json.loads(contents["task_context.json"]),snapshot)
     require(ASSETS['task_context.json'].encode() in contents['app.js'], 'Task context not linked.')
@@ -340,7 +343,7 @@ def main():
             and b'id="creator-method"' in contents['supplement.html']
             and b'Comparison<select id="edge">' in contents['supplement.html']
             and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='117b3b8c7298e338178203c314c004af164d222241a6c06858e92662902cbe8a', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='0fab77d702e7b25c0d707f65ea66b7e1c53bb7a1e52366c5764e4dbd006180d8', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

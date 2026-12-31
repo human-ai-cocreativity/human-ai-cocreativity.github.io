@@ -38,8 +38,8 @@ const factors={mod_outcome_family:'Creativity indicator',mod_task_family:'Creati
 const ROOT=D0;
 const estimate=ROOT.creator_estimate;
 if(estimate.applies_to!==ROOT.version || !estimate.is_estimate || ROOT.unique_creators!==null)throw Error('Creator estimate mismatch');
-const creatorDisplay='≈'+estimate.estimated_human_creators.toLocaleString('en-US');
 if(supplement){
+ const creatorDisplay='≈'+estimate.estimated_human_creators.toLocaleString('en-US');
  $('creator-value').textContent=creatorDisplay;
  out('creator-method',estimate.description.map(t=>'<p>'+esc(t)+'</p>').join(''));
  $('creator-count').open=location.hash==='#creator-count';
@@ -301,10 +301,9 @@ function overview(){
   if(tally.hidden)tally.open=false;
  }
  $('release-note').textContent=!supplement?'Living update':v==='main'?'Living update · Not peer reviewed':'Sensitivity only · Includes borderline outcomes · Not peer reviewed';
- const third=supplement
-  ?`<a href="#network" data-count="network"><strong>${z.nonredundant}</strong>nonredundant contrasts</a>`
-  :`<a id="creator-link" href="./supplement.html#creator-count"><strong id="creator-value">${creatorDisplay}</strong><span>estimated human creators</span></a>`;
- out('totals',`<a href="#studies" data-count="studies"><strong>${z.reports}</strong>papers</a><a href="#studies" data-count="forest"><strong>${z.direct_effects}</strong>direct effects</a>`+third);
+ const totals=[[z.reports,'papers','studies'],[z.direct_effects,supplement?'direct effects':'effects','forest']];
+ if(supplement)totals.push([z.nonredundant,'nonredundant contrasts','network']);
+ out('totals',totals.map(([count,title,key])=>`<a href="#${key==='network'?'network':'studies'}" data-count="${key}"><strong>${count}</strong> ${title}</a>`).join(''));
  $('context').textContent=`${m==='network'?'Network':models[m].split(' ·')[0]} · ${label[i]}`;
  const networkView=m==='network';
  $('estimate-heading').textContent=networkView?'Network estimates':'Pooled results';
@@ -318,7 +317,7 @@ function overview(){
    <small class="ci">95% CI ${ci(a)}</small>
    ${counts}<b class="${a.df<2?'neutral':style(a)}">${tag}</b></button>`;
  }).join(''));
- $('selection').textContent=!supplement&&m==='network'?'':m==='network'?'All '+z.network_effects+' comparisons contribute. Each of '+z.three_arm_outcomes+' three-arm outcomes provides two nonredundant contrasts.':'Positive values favour the first condition.';
+ $('selection').textContent=!supplement&&m==='network'?'':m==='network'?'All '+z.network_effects+' observed effects enter the network. Each of the '+z.three_arm_outcomes+' three-arm outcomes contributes three related effects and two nonredundant contrasts, leaving '+z.nonredundant+' nonredundant contrasts overall.':'Positive values favour the first condition.';
 }
 // Figure 3a. The reference values below set the plotting scale, not the observed counts.
 function rankColor(score){
