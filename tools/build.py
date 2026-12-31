@@ -8,8 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "index.html": "ef6d478a99ec694dede6e09e4b41f882b0e1262c5e46c60c3e78a17e1924d87b",
-    "app.js": "d49a930b697165332377c85fd45f7382db2ab5a1a7771834fbb2d708859b7c80",
+    "index.html": "01dcc42db41f323f784e1e8e0c577e390700b25a04ea25b4f58cf23aaacf7050",
+    "app.js": "91244fa3bd1bc5197cc0afc332b9a31ec17ea87d2365950b60263d0d1b1be3c2",
     "styles.css": "cc4b059cdf29a1f216c26dc930b057fed1bdf072ec6c633484a4bf61294f4d9e",
     "data.json": "f8728f8b80b4433b1c41e0e7a81968503d51971718ef82722e6104229b339d77",
     "archive/index.html": "64772d58f0f29788365d8fbabada372ad7f7e10070e0b9f1f614896f9dc3ecca",
@@ -343,7 +343,7 @@ def main():
             and b'id="creator-method"' in contents['supplement.html']
             and b'Comparison<select id="edge">' in contents['supplement.html']
             and b'Nominal <i>p</i>' in contents['app.js'], 'Missing supplementary context.')
-    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='66e1e41b3d7c6a4b4624283b1b86576ea180ce2ebc3ad46532f94518439789b0', 'Supplement changed.')
+    require(hashlib.sha256(contents['supplement.html']).hexdigest()=='dbbeb79b7da4eedb544c2181797a5fb044bee88660444ee5b440414ca1a2bb4f', 'Supplement changed.')
     require(b"2026-12-31" in contents["index.html"] and b"Not peer reviewed" in contents["app.js"], "Header mismatch.")
     require(ASSETS["data.json"].encode() in contents["app.js"], "Page and data disagree.")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
